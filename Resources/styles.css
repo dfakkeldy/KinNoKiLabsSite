@@ -1591,8 +1591,9 @@ a.support-row:hover,
   .app-hero .app-actions > .btn { width: 100%; padding-inline: 12px; }
   .app-hero-meta { gap: 2px 14px; }
   .article-page:has(> .app-hero .status-chip:not(.status-chip-muted)) { --page-pad-top: clamp(16px, 5vw, 56px); }
-  .echo-page-head .app-hero { row-gap: 4px; margin-bottom: 8px; }
+  .article-page:has(> .app-hero .status-chip:not(.status-chip-muted)) > .back-link,
   .echo-page-head .back-link { min-height: 32px; margin-bottom: 4px; }
+  .echo-page-head .app-hero { row-gap: 4px; margin-bottom: 8px; }
   .echo-page-head .echo-source-link { min-height: 24px; font-size: 13px; }
 }
 @media (390px <= width <= 640px) {
