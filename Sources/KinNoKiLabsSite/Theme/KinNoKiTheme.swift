@@ -37,13 +37,14 @@ private struct KinNoKiHTMLFactory: HTMLFactory {
     typealias Site = KinNoKiLabsSite
 
     func makeIndexHTML(for index: Index, context: PublishingContext<Site>) throws -> HTML {
-        HTML(
+        let workedTender = context.sections[.tenders].items.first { $0.metadata.featuredPack == true }
+        return HTML(
             .lang(context.site.language),
             siteHead(for: index, context: context),
             .body(
                 .class("page-home"),
                 siteHeader(active: ""),
-                homeMain(),
+                homeMain(workedTenderPath: workedTender?.path.absoluteString ?? "/tenders/"),
                 siteFooter()
             )
         )
@@ -80,16 +81,16 @@ private struct KinNoKiHTMLFactory: HTMLFactory {
 
     func makeItemHTML(for item: Item<Site>, context: PublishingContext<Site>) throws -> HTML {
         let isEcho = item.path.string == "apps/echo"
-        let isTender = item.sectionID == .tenders
+        let tender = item.sectionID == .tenders ? try TenderRecord(item: item) : nil
         return HTML(
             .lang(context.site.language),
-            siteHead(for: item, context: context),
+            siteHead(for: item, context: context, titleOverride: tender?.pageTitle),
             .body(
-                .class(isTender ? "page-item page-tender-detail" : "page-item"),
+                .class(tender != nil ? "page-item page-tender-detail" : "page-item"),
                 siteHeader(active: navSection(for: item.path.string)),
                 .if(item.sectionID == .apps,
                     isEcho ? echoDetailMain() : appItemMain(item),
-                    else: isTender ? tenderDetailMain(record: try TenderRecord(item: item)) : postDetailMain(item, site: context.site)),
+                    else: tender.map { tenderDetailMain(record: $0) } ?? postDetailMain(item, site: context.site)),
                 siteFooter()
             )
         )
@@ -122,7 +123,7 @@ private struct KinNoKiHTMLFactory: HTMLFactory {
         case "tools/unit-converter": main = toolsMain(page: "unit-converter")
         case "tools/click-counter":   main = toolsMain(page: "click-counter")
         case "tools/passphrase":     main = toolsMain(page: "passphrase")
-        case "services":          main = servicesMain()
+        case "services":          main = servicesMain(tenderCount: context.sections[.tenders].items.count)
         case "gis":               main = gisCaseStudyMain()
         case "shakespeare":       main = shakespeareCollectionMain()
         case "shakespeare/merchant-of-venice":
@@ -155,6 +156,8 @@ private struct KinNoKiHTMLFactory: HTMLFactory {
                 .class("page-tags"),
                 siteHeader(active: navSection(for: page.path.string)),
                 .main(
+                    .id("main"),
+                    .attribute(named: "tabindex", value: "-1"),
                     .class("site-main page page-narrow page-short-index"),
                     .a(.class("back-link"), .href("/posts"), iconArrowBack(), .text("All posts")),
                     .header(
@@ -192,6 +195,8 @@ private struct KinNoKiHTMLFactory: HTMLFactory {
                 .class("page-tag-detail"),
                 siteHeader(active: navSection(for: page.path.string)),
                 .main(
+                    .id("main"),
+                    .attribute(named: "tabindex", value: "-1"),
                     .class("site-main page page-narrow page-short-index"),
                     .a(.class("back-link"), .href("/tags"), iconArrowBack(), .text("All topics")),
                     .header(
@@ -359,6 +364,7 @@ private func siteHeader(active: String) -> Node<HTML.BodyContext> {
     .group(
         .header(
             .class("site-header"),
+            .a(.class("skip-link"), .href("#main"), .text("Skip to main content")),
             .nav(
                 .class("site-nav"),
                 .attribute(named: "aria-label", value: "Primary"),
@@ -531,16 +537,18 @@ private func siteFooter() -> Node<HTML.BodyContext> {
                     ("/apps/visualtimer/", "Turn Timer"),
                     ("/support", "Support"),
                 ]),
+                footerColumn("Maps & tools", [
+                    ("/taxsale/", "Tax Sale Hub"),
+                    ("/fishing/", "Fishing map"),
+                    ("/gas/", "Gas Price Watch"),
+                    ("/tools", "Tools"),
+                ]),
                 footerColumn("Learn & play", [
                     ("/learn", "Learning audiobooks"),
                     ("/listen/", "Echo Listening Room"),
                     ("/fiction/", "Fiction Listening Room"),
                     ("/shakespeare/", "Shakespeare"),
-                    ("/taxsale/", "Tax Sale Hub"),
-                    ("/fishing/", "Fishing map"),
-                    ("/gas/", "Gas Price Watch"),
                     ("/games", "Games"),
-                    ("/tools", "Tools"),
                 ]),
                 footerColumn("Studio", [
                     ("/about", "About"),
@@ -593,7 +601,7 @@ func makeNotFoundHTML(context: PublishingContext<KinNoKiLabsSite>) -> HTML {
 
 private func notFoundMain() -> Node<HTML.BodyContext> {
     .raw("""
-    <main class="site-main page page-narrow">
+    <main id="main" tabindex="-1" class="site-main page page-narrow">
       <header class="page-head">
         <p class="eyebrow">404</p>
         <h1 class="page-title">That page isn't here.</h1>
@@ -631,6 +639,8 @@ private func notFoundMain() -> Node<HTML.BodyContext> {
 
 private func gamesMain(page: String) -> Node<HTML.BodyContext> {
     .main(
+        .id("main"),
+        .attribute(named: "tabindex", value: "-1"),
         .class("site-main games-main"),
         .attribute(named: "data-game-page", value: page),
         .div(
@@ -656,6 +666,8 @@ private func gamesMain(page: String) -> Node<HTML.BodyContext> {
 
 private func toolsMain(page: String) -> Node<HTML.BodyContext> {
     .main(
+        .id("main"),
+        .attribute(named: "tabindex", value: "-1"),
         .class("site-main tools-main"),
         .attribute(named: "data-tool-page", value: page),
         .div(
@@ -687,6 +699,8 @@ private func toolsMain(page: String) -> Node<HTML.BodyContext> {
 
 private func taxSaleHubMain() -> Node<HTML.BodyContext> {
     .main(
+        .id("main"),
+        .attribute(named: "tabindex", value: "-1"),
         .class("tax-sale-main"),
         .raw(
             #"""
@@ -940,6 +954,8 @@ private func taxSaleHubMain() -> Node<HTML.BodyContext> {
 /// following by RSS (said once, here).
 private func postsListMain(_ section: Section<KinNoKiLabsSite>) -> Node<HTML.BodyContext> {
     .main(
+        .id("main"),
+        .attribute(named: "tabindex", value: "-1"),
         .class("site-main page page-narrow page-short-index"),
         .header(
             .class("page-head"),
@@ -1000,6 +1016,8 @@ private func postCard(_ item: Item<KinNoKiLabsSite>) -> Node<HTML.BodyContext> {
 /// new notes; the way back to the list is the back link at the top.
 private func postDetailMain(_ item: Item<KinNoKiLabsSite>, site: KinNoKiLabsSite) -> Node<HTML.BodyContext> {
     .main(
+        .id("main"),
+        .attribute(named: "tabindex", value: "-1"),
         .class("site-main article-page"),
         .a(.class("back-link"), .href("/posts"), iconArrowBack(), .text("All posts")),
         .p(.class("eyebrow"), .text(formattedDate(item.date))),
@@ -1018,30 +1036,137 @@ private func postDetailMain(_ item: Item<KinNoKiLabsSite>, site: KinNoKiLabsSite
     )
 }
 
-private func appItemMain(_ item: Item<KinNoKiLabsSite>) -> Node<HTML.BodyContext> {
-    .main(
-        .class("site-main article-page"),
-        .a(.class("back-link"), .href("/apps"), iconArrowBack(), .text("All apps")),
+private let turnTimerValue = "Make time visible for turns, routines, and reusable sequences."
+
+private enum AppPlatform: String, CaseIterable {
+    case iPhone, iPad
+    case appleWatch = "Apple Watch"
+    case mac = "Mac"
+    case browser = "Browser"
+
+    static let echo: [Self] = [.iPhone, .iPad, .appleWatch, .mac]
+    static let macroMark: [Self] = [.iPhone, .iPad, .appleWatch]
+    static let nsMarks: [Self] = [.iPhone, .browser]
+    static let turnTimer: [Self] = [.iPhone, .iPad, .appleWatch, .browser]
+}
+
+private func platformList(_ platforms: [AppPlatform]) -> String {
+    let names = AppPlatform.allCases.filter { platforms.contains($0) }.map(\.rawValue)
+    let entries = names.enumerated().map { index, name in
+        "<span class=\"keep-together\">\(index == 0 ? "" : "· ")\(name)</span>"
+    }
+    return "<span class=\"platforms\">\(entries.joined(separator: " "))</span>"
+}
+
+private func appPageHero(
+    title: String,
+    icon: Node<HTML.BodyContext>,
+    status: String?,
+    value: String?,
+    actions: Node<HTML.BodyContext> = .group(),
+    platforms: Node<HTML.BodyContext> = .group(),
+    note: String? = nil
+) -> Node<HTML.BodyContext> {
+    .header(
+        .class("app-hero"),
+        icon,
         .div(
-            .class("app-hero"),
-            appHeroIcon(item),
+            .class("app-hero-copy"),
+            .unwrap(status) {
+                .span(.class($0 == "Discontinued" ? "status-chip status-chip-muted" : "status-chip"), .text($0))
+            },
+            .h1(.class("app-hero-title"), .text(title)),
+            .unwrap(value) { .p(.class("app-hero-tagline"), .text($0)) },
+            actions,
             .div(
-                .class("app-hero-copy"),
-                .h1(.class("app-hero-title"), .text(item.title)),
-                .unwrap(item.metadata.tagline) {
-                    .p(.class("app-hero-tagline"), .text($0))
-                },
-                .div(
-                    .class("app-hero-meta"),
-                    // A discontinued app gets the neutral chip, not live gold.
-                    .unwrap(item.metadata.status) { .span(.class($0 == "Discontinued" ? "status-chip status-chip-muted" : "status-chip"), .text($0)) },
-                    .unwrap(item.metadata.platforms) { .span(.class("platforms"), .text($0)) }
-                )
+                .class("app-hero-meta"),
+                platforms,
+                .unwrap(note) { .p(.class("app-hero-note"), .text($0)) }
             )
+        )
+    )
+}
+
+private func allAppsLink() -> Node<HTML.BodyContext> {
+    .a(.class("back-link"), .href("/apps"), iconArrowBack(), .text("All apps"))
+}
+
+private func appItemMain(_ item: Item<KinNoKiLabsSite>) -> Node<HTML.BodyContext> {
+    let isNSMarks = item.path.string == "apps/nsmarksthespot"
+    let isTurnTimer = item.path.string == "apps/visualtimer"
+    let body = item.body.html
+    let topActions = appActionRange(in: body, className: "app-actions")
+    var article = body
+    if let topActions {
+        article.removeSubrange(topActions)
+    }
+    // The site and RSS render the same app items. Apply page-only copy and
+    // layout here, so rearranging a landing page does not rewrite its feed item.
+    if isNSMarks {
+        article = nsMarksPageBody(article)
+    }
+    if isTurnTimer {
+        article = article.replacingOccurrences(
+            of: "Turn Timer 1.0 is live on the App Store and free to download, with an optional one-time Turn Timer Pro purchase.",
+            with: "Turn Timer is free to download, with an optional one-time Turn Timer Pro purchase."
+        )
+    }
+
+    let platforms = item.metadata.platforms?.split(separator: ",").compactMap {
+        AppPlatform(rawValue: $0.trimmingCharacters(in: .whitespaces))
+    } ?? []
+    let icon = appHeroIcon(item)
+    return .main(
+        .id("main"),
+        .attribute(named: "tabindex", value: "-1"),
+        .class("site-main article-page"),
+        allAppsLink(),
+        appPageHero(
+            title: item.title,
+            icon: isTurnTimer ? .div(.class("screen-frame app-hero-frame"), icon) : icon,
+            status: item.metadata.status,
+            value: isTurnTimer ? turnTimerValue : item.metadata.tagline,
+            actions: topActions.map { .raw(String(body[$0])) } ?? .group(),
+            platforms: .if(!platforms.isEmpty, .raw(platformList(platforms))),
+            note: isNSMarks ? "Search parcels in your browser, or get the iPhone companion on the App Store." : nil
         ),
-        // NS Marks links its GIS case study from its own "Where it stands"
-        // copy, so every app page closes on its action and the More row.
-        .article(.class("prose"), item.body.node)
+        .article(.class("prose"), .raw(article))
+    )
+}
+
+/// App Markdown marks its action rows with a single class string. Move only
+/// the requested paragraph; the rest of the article keeps its source order.
+private func appActionRange(in html: String, className: String) -> Range<String.Index>? {
+    guard let start = html.range(of: "<p class=\"\(className)\">"),
+          let end = html[start.upperBound...].range(of: "</p>") else { return nil }
+    return start.lowerBound..<end.upperBound
+}
+
+private func nsMarksPageBody(_ source: String) -> String {
+    var body = source
+    if let repeatedActions = appActionRange(in: body, className: "app-actions app-actions-end") {
+        body.removeSubrange(repeatedActions)
+    }
+    body = body
+        .replacingOccurrences(of: "local history. Search a parcel", with: "local history. PID means parcel identifier. Search a parcel")
+        .replacingOccurrences(
+            of: " The location reading stays in that browser, and imported maps are never uploaded.",
+            with: " The licence gate shows the Province’s terms before you turn on its aerial imagery.</p><p class=\"app-privacy-note\"><strong>Privacy</strong> The location reading stays in that browser, and imported maps are never uploaded."
+        )
+        .replacingOccurrences(of: "a separate offline and field companion", with: "a separate field companion")
+        .replacingOccurrences(
+            of: ", built around a map-engine boundary so the interface can stay steady while the renderer evolves",
+            with: ""
+        )
+        .replacingOccurrences(
+            of: #"<p class="app-pair-note">(From an eye-level[^<]+)</p>"#,
+            with: #"<details class="app-pair-details"><summary>How the sightline is worked out</summary><p class="app-pair-note">$1</p></details>"#,
+            options: .regularExpression
+        )
+    return body.replacingOccurrences(
+        of: #"(<figure class="app-shot(?:-phone)?">)(<img\b[^>]*>)"#,
+        with: #"$1<div class="screen-frame">$2</div>"#,
+        options: .regularExpression
     )
 }
 
@@ -1085,6 +1210,8 @@ private func proseMain(_ page: Page) -> Node<HTML.BodyContext> {
     // bold lead-ins as mini-headings.
     if page.path.string.hasSuffix("privacy") { classes += " prose-policy" }
     return .main(
+        .id("main"),
+        .attribute(named: "tabindex", value: "-1"),
         .class("site-main article-page"),
         .unwrap(pageParents[page.path.string]) { parent in
             .a(.class("back-link"), .href(parent.href), iconArrowBack(), .text(parent.title))
@@ -1601,9 +1728,10 @@ private let svgMail = #"<svg width="15" height="15" viewBox="0 0 24 24" fill="no
 private let svgRowChevron = #"<svg class="row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>"#
 private let svgGitHub = #"<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>"#
 
-private func homeMain() -> Node<HTML.BodyContext> {
-    .raw("""
-    <main class="site-main">
+private func homeMain(workedTenderPath: String) -> Node<HTML.BodyContext> {
+    let studioLocation = "Independent technical studio · Nova Scotia"
+    return .raw("""
+    <main id="main" tabindex="-1" class="site-main">
       <section class="hero">
         <div class="hero-backdrop" aria-hidden="true">
           <div class="glow"></div>
@@ -1612,12 +1740,12 @@ private func homeMain() -> Node<HTML.BodyContext> {
           <div class="fade"></div>
         </div>
         <div class="hero-copy">
-          <p class="eyebrow">Independent technical studio · Nova Scotia</p>
-          <h1>Building Tools<br><span class="hero-metal">That Make Sense.</span></h1>
+          <p class="eyebrow">\(studioLocation.replacingOccurrences(of: "· Nova Scotia", with: #"<span class="keep-together">· Nova Scotia</span>"#))</p>
+          <h1>Building Tools <br><span class="hero-metal">That Make Sense.</span></h1>
           <p class="hero-sub">I solve messy technical and operational problems — from spreadsheets, documents, websites, and disconnected tools to automation and custom software when it earns its place.</p>
           <div class="hero-ctas">
             <a class="btn btn-gold" href="/services">Work with me</a>
-            <a class="btn btn-gray" href="/apps">Explore the apps</a>
+            <a class="btn btn-outline" href="/apps">Explore the apps</a>
           </div>
           <ul class="proof-strip">
             <li><a class="link-quiet" href="https://apps.apple.com/ca/app/macromark/id6785081218" target="_blank" rel="noopener">MacroMark 1.0 on the App Store</a></li>
@@ -1631,7 +1759,6 @@ private func homeMain() -> Node<HTML.BodyContext> {
         <div class="bento-tint split-services band home-services">
           <div class="home-services-copy">
             <h2 class="band-title">I untangle the technical mess behind the work.</h2>
-            <p class="band-lede">When spreadsheets, forms, job folders, websites, and software stop lining up, I map what is really happening and make the smallest useful fix.</p>
           </div>
           <ul class="chevron-list offer-lines">
             <li>\(svgCheck)Technical workflow diagnostic — one problem, clearly mapped</li>
@@ -1640,6 +1767,7 @@ private func homeMain() -> Node<HTML.BodyContext> {
           </ul>
           <div class="band-actions band-actions-row home-services-actions">
             <a class="btn btn-gold" href="/services">See services</a>
+            <a class="row-link" href="\(workedTenderPath)">See a worked tender \(svgArrow)</a>
             <a class="row-link" href="mailto:hello@kinnokilabs.com">\(svgMail)hello@kinnokilabs.com</a>
           </div>
         </div>
@@ -1656,15 +1784,11 @@ private func homeMain() -> Node<HTML.BodyContext> {
           <div class="flagship-copy flagship-body">
             <p class="flagship-desc">The audiobook player that helps you remember what you heard. Built for minds that learn in stolen, interrupted minutes.</p>
             <ul class="tick-list">
-              <li>\(svgCheck)<p><strong>Word-perfect read-along.</strong> <span>True karaoke, tuned on-device to the real audio.</span></p></li>
-              <li>\(svgCheck)<p><strong>One-tap flashcards.</strong> <span>Spaced repetition (FSRS / FSRS-4.5) with the narrator's audio attached.</span></p></li>
+              <li>\(svgCheck)<p><strong>Word-perfect read-along.</strong> <span>Echo highlights words as the narrator speaks them, with timing worked out on your device.</span></p></li>
+              <li>\(svgCheck)<p><strong>One-tap flashcards.</strong> <span>Review what you heard at spaced intervals, with the narrator’s audio on each card.</span></p></li>
               <li>\(svgCheck)<p><strong>Smart Rewind.</strong> <span>Interruptions stop costing you context.</span></p></li>
             </ul>
-            <div class="pill-row">
-              <span class="badge-pill">iPhone &amp; iPad</span>
-              <span class="badge-pill">Apple Watch</span>
-              <span class="badge-pill">Mac</span>
-            </div>
+            \(platformList(AppPlatform.echo))
             <div class="flagship-actions">
               <a class="btn btn-gold" href="/apps/echo">Meet Echo</a>
               <a class="link-quiet" href="https://apps.apple.com/ca/app/audiobook-study-player-echo/id6779836394">Get Echo on the App Store</a>
@@ -1678,7 +1802,6 @@ private func homeMain() -> Node<HTML.BodyContext> {
                 <img src="/images/screenshots/echo/merchant-player.webp" width="1206" height="2622" loading="lazy" decoding="async" alt="Echo Now Playing screen for The Merchant of Venice — The Novel, with teal colours drawn from its square audiobook cover">
               </div>
             </div>
-            <div class="flagship-edge" aria-hidden="true"></div>
           </div>
         </div>
       </section>
@@ -1692,7 +1815,7 @@ private func homeMain() -> Node<HTML.BodyContext> {
             <p>Apple Watch voice capture for people whose notes live in Markdown.</p>
             <div class="app-card-meta">
               <a class="status-chip status-chip-link" href="https://apps.apple.com/ca/app/macromark/id6785081218" target="_blank" rel="noopener" aria-label="App Store — 1.0: open MacroMark on the App Store">App Store — 1.0<span class="status-chip-arrow" aria-hidden="true">↗</span></a>
-              <span class="platforms">Watch · iPhone · iPad</span>
+              \(platformList(AppPlatform.macroMark))
             </div>
           </div>
           <div class="app-card app-card-stretch">
@@ -1701,16 +1824,16 @@ private func homeMain() -> Node<HTML.BodyContext> {
             <p>Nova Scotia parcels, dated tax-sale notices, and Fletcher’s 1880s sheets on one source-linked browser map.</p>
             <div class="app-card-meta">
               <a class="status-chip status-chip-link" href="/apps/nsmarksthespot/map/" aria-label="Live browser map: open the map">Live browser map<span class="status-chip-arrow" aria-hidden="true">↗</span></a>
-              <span class="platforms">Browser · iPhone</span>
+              \(platformList(AppPlatform.nsMarks))
             </div>
           </div>
           <div class="app-card app-card-stretch">
             <img class="app-icon" src="/images/apps/turntimer.png" alt="Turn Timer app icon: a clock inside a ring of coloured countdown segments">
             <h3><a class="app-card-link" href="/apps/visualtimer/">Turn Timer</a></h3>
-            <p>Visual rounds for countdowns, turns, routines, and reusable sequences.</p>
+            <p>\(turnTimerValue)</p>
             <div class="app-card-meta">
               <a class="status-chip status-chip-link" href="https://apps.apple.com/ca/app/turn-timer/id6771073144" target="_blank" rel="noopener" aria-label="App Store — 1.0: open Turn Timer on the App Store">App Store — 1.0<span class="status-chip-arrow" aria-hidden="true">↗</span></a>
-              <span class="platforms">iPhone · iPad · Watch · Browser</span>
+              \(platformList(AppPlatform.turnTimer))
             </div>
           </div>
         </div>
@@ -1721,8 +1844,8 @@ private func homeMain() -> Node<HTML.BodyContext> {
 
       <section class="closing reveal">
         <p class="eyebrow">The studio</p>
-        <p class="closing-quote">Built in Cape Breton, Nova Scotia — bid rooms and field maps before that. <span>The tools exist because the work demanded them.</span></p>
-        <a class="btn btn-gray" href="/about">About the studio \(svgArrow)</a>
+        <p class="closing-quote">Built in Cape Breton, Nova Scotia. <span>The work began in bid rooms, with field maps, and on a rural mail route.</span></p>
+        <a class="btn btn-outline" href="/about">About the studio \(svgArrow)</a>
       </section>
     </main>
     """)
@@ -1730,25 +1853,21 @@ private func homeMain() -> Node<HTML.BodyContext> {
 
 private func appsMain() -> Node<HTML.BodyContext> {
     .raw("""
-    <main class="site-main page">
-      <header class="page-head">
+    <main id="main" tabindex="-1" class="site-main page">
+      <header class="page-head apps-page-head">
         <p class="eyebrow">Apps</p>
         <h1 class="page-title">Four apps, honestly labelled.</h1>
-        <p class="page-lede">Echo, MacroMark, Turn Timer and NS Marks The Spot are on the App Store. NS Marks The Spot is a live browser map first, with an iPhone companion. Source is public on GitHub; licences vary.</p>
-        <dl class="status-legend">
-          <div><dt><span class="status-chip">App Store — 1.0</span></dt><dd>Download it now.</dd></div>
-          <div><dt><span class="status-chip">Live browser map</span></dt><dd>Open it in any browser.</dd></div>
-        </dl>
+        <p class="page-lede">Echo, MacroMark, Turn Timer and NS Marks The Spot are on the App Store. Source is public on GitHub; licences vary.</p>
       </header>
 
-      <div class="reveal app-list">
-        <a class="app-card app-card-featured" href="/apps/echo">
+      <div class="app-list">
+        <a class="app-card" href="/apps/echo">
           <img class="app-icon" src="/images/apps/echo.png" alt="Echo app icon">
           <h2>Echo</h2>
-          <p>An audiobook player built for studying, not just listening. Word-perfect read-along, one-tap flashcards, Smart Rewind, and a Watch remote you design.</p>
+          <p>Study audiobooks with word-by-word read-along, one-tap flashcards, and Smart Rewind.</p>
           <div class="app-card-meta">
             <span class="status-chip">App Store — 1.0</span>
-            <span class="platforms">iPhone&nbsp;&amp;&nbsp;iPad ·&nbsp;Watch ·&nbsp;Mac</span>
+            \(platformList(AppPlatform.echo))
           </div>
           \(svgChevron)
         </a>
@@ -1758,45 +1877,52 @@ private func appsMain() -> Node<HTML.BodyContext> {
           <p class="app-card-lead">Tap your Watch complication, speak, lower your wrist — the note lands in today's Markdown file, with verbal macros for headings and tasks.</p>
           <div class="app-card-meta">
             <span class="status-chip">App Store — 1.0</span>
-            <span class="platforms">Watch · iPhone · iPad</span>
+            \(platformList(AppPlatform.macroMark))
           </div>
           \(svgChevron)
         </a>
         <a class="app-card" href="/apps/nsmarksthespot/">
           <img class="app-icon" src="/images/apps/nsmarksthespot.svg" alt="NS Marks The Spot app icon">
           <h2>NS Marks The Spot</h2>
-          <p>A live browser map with parcel search by PID, civic address, or postal community, dated tax-sale notices, Fletcher’s 1880s sheets, and optional live location. The iPhone companion is on the App Store.</p>
+          <p>A live browser map with parcel search by PID, civic address, or postal community. It shows dated tax-sale notices and Fletcher’s 1880s sheets, with optional live location. The iPhone companion is on the App Store.</p>
           <div class="app-card-meta">
             <span class="status-chip">Live browser map</span>
-            <span class="platforms">Browser · iPhone</span>
+            \(platformList(AppPlatform.nsMarks))
           </div>
           \(svgChevron)
         </a>
         <a class="app-card" href="/apps/visualtimer/">
           <img class="app-icon" src="/images/apps/turntimer.png" alt="Turn Timer app icon: a clock inside a ring of coloured countdown segments">
           <h2>Turn Timer</h2>
-          <p>An Apple-native visual sequence timer — one-tap visual countdowns plus reusable sequences. It also runs in your browser, with nothing to install.</p>
+          <p>\(turnTimerValue) It also runs in your browser, with nothing to install.</p>
           <div class="app-card-meta">
             <span class="status-chip">App Store — 1.0</span>
-            <span class="platforms">iPhone · iPad · Watch · Browser</span>
+            \(platformList(AppPlatform.turnTimer))
           </div>
           \(svgChevron)
         </a>
       </div>
+      <dl class="status-legend">
+        <div><dt><span class="status-chip">App Store — 1.0</span></dt><dd>Download it now.</dd></div>
+        <div><dt><span class="status-chip">Live browser map</span></dt><dd>Open it in any browser.</dd></div>
+      </dl>
       <p class="page-footnote"><a class="row-link" href="/gis/">GIS case study: the field work behind NS Marks The Spot \(svgArrow)</a></p>
     </main>
     """)
 }
 
-private func servicesMain() -> Node<HTML.BodyContext> {
-    .raw("""
-    <main class="site-main page">
+private func servicesMain(tenderCount: Int) -> Node<HTML.BodyContext> {
+    let tenderProof = tenderCount == 0
+        ? "In the Tender Starter Showcase, I explain how I turn a public tender into a starting brief."
+        : "In the Tender Starter Showcase, I show how I turned \(tenderCount) public tenders into starting briefs with links to the official notices and questions to check first."
+    return .raw("""
+    <main id="main" tabindex="-1" class="site-main page">
       <section class="services-hero-grid">
         <div class="page-head page-head-flush">
           <p class="eyebrow">Technical problem-solving</p>
           <h1 class="page-title">When the tools stop lining up, I make the work make sense.</h1>
-          <p class="page-lede">The problem may look like a spreadsheet nobody trusts, a website that no longer fits, repeated data entry, scattered job files, or several tools that do not talk to one another.</p>
-          <p class="page-lede">I'm Dan Fakkeldy. I trace how the work actually moves, fix the smallest valuable bottleneck first, and leave behind something your team can understand and operate.</p>
+          <p class="page-lede">It might be a spreadsheet nobody trusts, a website that no longer fits, or data you enter twice.</p>
+          <p class="page-lede">I'm Dan Fakkeldy. I trace how the work actually moves, make one useful fix, and leave a system your team can use.</p>
           <div class="services-hero-actions">
             <a class="btn btn-gold" href="mailto:hello@kinnokilabs.com">Email me about a problem</a>
           </div>
@@ -1810,7 +1936,7 @@ private func servicesMain() -> Node<HTML.BodyContext> {
             <span class="system-map-node">Websites &amp; tools</span>
           </div>
           <div class="system-map-connector" aria-hidden="true"></div>
-          <a class="system-map-method" href="#how-engagements-start" aria-label="Map, fix, hand back: how engagements start">Map · fix · hand back <span aria-hidden="true">↓</span></a>
+          <a class="system-map-method" href="#how-engagements-start" aria-label="Map, fix, hand back: how engagements start">Map · fix · hand back</a>
           <div class="system-map-connector" aria-hidden="true"></div>
           <div class="system-map-result">
             <span>One useful outcome</span>
@@ -1843,8 +1969,6 @@ private func servicesMain() -> Node<HTML.BodyContext> {
       <section class="reveal page-block scope-chips">
         <p class="eyebrow">Problems I take on</p>
         <div class="chip-row">
-          <span class="chip">Forms, reporting &amp; handoffs</span>
-          <span class="chip">Integrations &amp; automation</span>
           <span class="chip">Mobile or custom software</span>
           <span class="chip">Apple release support — when that is the actual problem</span>
         </div>
@@ -1858,7 +1982,7 @@ private func servicesMain() -> Node<HTML.BodyContext> {
         <div class="check-list">
           <div class="row">\(svgCheck)<p><strong>Faster answers</strong> <span>— the current file, number, or decision is easier to find and trust.</span></p></div>
           <div class="row">\(svgCheck)<p><strong>Fewer missed handoffs</strong> <span>— forms, files, due dates, and follow-up stay connected.</span></p></div>
-          <div class="row">\(svgCheck)<p><strong>Less owner bottleneck</strong> <span>— repeated decisions stop living only in one person's memory.</span></p></div>
+          <div class="row">\(svgCheck)<p><strong>Less waiting on the owner</strong> <span>— repeated decisions stop living only in one person's memory.</span></p></div>
         </div>
       </section>
 
@@ -1867,18 +1991,18 @@ private func servicesMain() -> Node<HTML.BodyContext> {
           <div>
             <p class="eyebrow">Proof of work · GIS</p>
             <h2>From a 2013 field map to today’s mapping products.</h2>
-            <p>See how imperfect records, imagery, field observations, and public data became useful maps — with uncertainty and proof boundaries kept visible.</p>
+            <p>I used records, imagery, field observations, and public data to make useful maps. I show what the sources could tell me and where I was unsure.</p>
           </div>
-          <a class="btn btn-outline" href="/gis/">Explore the GIS case study</a>
+          <a class="btn btn-outline btn-md" href="/gis/">Explore the GIS case study</a>
         </section>
 
         <section class="reveal tender-proof-callout">
           <div>
             <p class="eyebrow">Proof of work · Tenders</p>
-            <h2>See a public tender turned into a practical starting workflow.</h2>
-            <p>The Tender Starter Showcase demonstrates source-linked review, visible questions, and reusable bid-preparation structure without pretending to replace the official notice.</p>
+            <h2>Start with a worked tender.</h2>
+            <p>\(tenderProof)</p>
           </div>
-          <a class="btn btn-outline" href="/tenders/">Explore the Tender Starter Showcase</a>
+          <a class="btn btn-outline btn-md" href="/tenders/">Explore the Tender Starter Showcase</a>
         </section>
       </div>
 
@@ -1889,7 +2013,7 @@ private func servicesMain() -> Node<HTML.BodyContext> {
           <ol class="step-list">
             <li class="step"><span class="num">01</span><p><strong>Show me the problem.</strong> <span>Start with the workarounds, files, screens, and repeated frustrations — not a software shopping list.</span></p></li>
             <li class="step"><span class="num">02</span><p><strong>Map the real system.</strong> <span>I trace how the work moves and identify the smallest useful improvement.</span></p></li>
-            <li class="step"><span class="num">03</span><p><strong>Implement and hand it back.</strong> <span>Fixed scope where possible, documented clearly, with human review for decisions that carry real cost.</span></p></li>
+            <li class="step"><span class="num">03</span><p><strong>Implement and hand it back.</strong> <span>I set a fixed scope where I can, document what changes, and keep people in charge of decisions that cost money.</span></p></li>
           </ol>
         </div>
         <div class="band-actions band-actions-panel">
@@ -1904,7 +2028,7 @@ private func servicesMain() -> Node<HTML.BodyContext> {
 
 private func gisCaseStudyMain() -> Node<HTML.BodyContext> {
     .raw("""
-    <main class="gis-main" aria-labelledby="gis-title">
+    <main id="main" tabindex="-1" class="gis-main" aria-labelledby="gis-title">
       <header class="gis-hero">
         <div class="gis-hero-copy">
           <p class="eyebrow">GIS case study · 2013–2026</p>
@@ -2071,7 +2195,7 @@ private func gisCaseStudyMain() -> Node<HTML.BodyContext> {
 
 private func aboutMain() -> Node<HTML.BodyContext> {
     .raw("""
-    <main class="site-main page">
+    <main id="main" tabindex="-1" class="site-main page">
       <header class="page-head">
         <p class="eyebrow">About</p>
         <h1 class="page-title">A solo studio with dirt on its boots.</h1>
@@ -2099,7 +2223,7 @@ private func aboutMain() -> Node<HTML.BodyContext> {
 
       <section class="reveal page-block story">
         <p class="eyebrow">Background</p>
-        <p class="story-lead">Before KinNoKi Labs, I worked in bid rooms — estimates, tender paperwork, and the documents that follow a job around. Several of <a class="link-quiet" href="/apps">these apps</a> started on a rural mail route.</p>
+        <p class="story-lead">Before KinNoKi Labs, I worked in bid rooms on estimates and tender paperwork. I also made forestry field maps. Several of <a class="link-quiet" href="/apps">these apps</a> started on a rural mail route.</p>
         <p class="story-body">That mix keeps the work honest. I know what it costs to quote work against a deadline with the numbers scattered across old jobs, and I know what a tool has to survive to earn its place on a busy day: spotty connectivity, repeated paperwork, and no patience for software that gets in the way.</p>
       </section>
 
@@ -2116,7 +2240,7 @@ private func aboutMain() -> Node<HTML.BodyContext> {
 
 private func supportMain() -> Node<HTML.BodyContext> {
     .raw("""
-    <main class="site-main page page-narrow">
+    <main id="main" tabindex="-1" class="site-main page page-narrow">
       <header class="page-head">
         <p class="eyebrow">Support</p>
         <h1 class="page-title">Stuck on something?</h1>
@@ -2125,7 +2249,13 @@ private func supportMain() -> Node<HTML.BodyContext> {
       <div class="row-list">
         <a class="support-row" href="/echo-help"><img class="app-icon support-row-icon" src="/images/apps/echo.png" alt="" width="36" height="36"><span class="support-row-text"><span>Echo</span><span class="support-row-sub"><span class="status-chip">App Store — 1.0</span> FAQ and contact</span></span>\(svgRowChevron)</a>
         <a class="support-row" href="/macromark-help"><img class="app-icon support-row-icon" src="/images/apps/macromark.png" alt="" width="36" height="36"><span class="support-row-text"><span>MacroMark</span><span class="support-row-sub"><span class="status-chip">App Store — 1.0</span> Email or GitHub issues</span></span>\(svgRowChevron)</a>
-        <a class="support-row" href="/nsmarksthespot-help"><img class="app-icon support-row-icon" src="/images/apps/nsmarksthespot.svg" alt="" width="36" height="36"><span class="support-row-text"><span>NS Marks The Spot</span><span class="support-row-sub"><span class="status-chip">Live browser map</span> Where the maps are, and contact</span></span>\(svgRowChevron)</a>
+        <div class="support-row support-row-group">
+          <img class="app-icon support-row-icon" src="/images/apps/nsmarksthespot.svg" alt="" width="36" height="36">
+          <div class="support-row-text">
+            <span>NS Marks The Spot</span>
+            <div class="support-app-links"><a class="link-quiet" href="/nsmarksthespot-help/#where-to-find-the-maps">Browser map</a><a class="link-quiet" href="/nsmarksthespot-help/#iphone-help">iPhone companion</a></div>
+          </div>
+        </div>
         <a class="support-row" href="/visualtimer-help"><img class="app-icon support-row-icon" src="/images/apps/turntimer.png" alt="" width="36" height="36"><span class="support-row-text"><span>Turn Timer</span><span class="support-row-sub"><span class="status-chip">App Store — 1.0</span> Email or GitHub issues</span></span>\(svgRowChevron)</a>
         <a class="support-row" href="mailto:hello@kinnokilabs.com"><span class="support-row-glyph" aria-hidden="true">\(svgMail)</span><span class="support-row-text"><span>Email me</span><span class="support-row-sub">hello@kinnokilabs.com · business inquiries, ideas, or feedback</span></span>\(svgRowChevron)</a>
       </div>
@@ -2135,7 +2265,7 @@ private func supportMain() -> Node<HTML.BodyContext> {
 
 private func learnMain() -> Node<HTML.BodyContext> {
     .raw("""
-    <main class="site-main learn-main">
+    <main id="main" tabindex="-1" class="site-main learn-main">
       <section class="learn-hero">
         <div class="learn-hero-copy">
           <p class="eyebrow">Learning audiobooks</p>
@@ -2271,26 +2401,37 @@ private func learnMain() -> Node<HTML.BodyContext> {
 }
 
 private func echoDetailMain() -> Node<HTML.BodyContext> {
-    .raw("""
-    <main class="site-main">
-      <section class="band-dark echo-hero">
-        <div class="glow-top"></div>
-        <div class="echo-hero-inner">
-          <a class="echo-back" href="/apps"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>All apps</a>
-          <img class="echo-hero-icon" src="/images/apps/echo.png" alt="Echo app icon — an infinity symbol in silver and gold">
-          <h1 class="echo-hero-title">Echo</h1>
-          <p class="echo-hero-tagline">For Every Mind — turn listening into learning.</p>
-          <p class="echo-hero-lede">The audiobook player that helps you remember what you heard.</p>
-          <p class="echo-hero-platforms">iPhone &amp; iPad · Apple Watch · Mac</p>
-          <div class="echo-hero-actions">
-            <a class="btn btn-gold" href="https://apps.apple.com/ca/app/audiobook-study-player-echo/id6779836394">Download on the App Store</a>
-            <a class="echo-source-link" href="https://github.com/dfakkeldy/Echo" target="_blank" rel="noopener">\(svgGitHub)Open source · GPL-3.0</a>
-          </div>
-        </div>
-      </section>
+    .main(
+        .id("main"),
+        .attribute(named: "tabindex", value: "-1"),
+        .class("site-main echo-page-main"),
+        .div(
+            .class("echo-page-head"),
+            allAppsLink(),
+            appPageHero(
+                title: "Echo",
+                icon: .img(.class("app-hero-icon"), .src("/images/apps/echo.png"), .alt("Echo app icon — an infinity symbol in silver and gold")),
+                status: "App Store — 1.0",
+                value: "The audiobook player that helps you remember what you heard.",
+                actions: .raw("""
+                <div class="app-actions">
+                  <a class="btn btn-gold" href="https://apps.apple.com/ca/app/audiobook-study-player-echo/id6779836394">Download on the App Store</a>
+                  <a class="link-quiet echo-source-link" href="https://github.com/dfakkeldy/Echo" target="_blank" rel="noopener">\(svgGitHub)Open source · GPL-3.0</a>
+                  <p class="echo-hero-feature">One-tap flashcards save a passage with its narrator’s audio.</p>
+                </div>
+                """),
+                platforms: .raw(platformList(AppPlatform.echo)),
+                note: "Free on the App Store, with an optional one-time unlock. No subscription."
+            )
+        ),
+        echoDetails()
+    )
+}
 
-      <section class="reveal echo-gallery">
-        <div class="screens-grid">
+private func echoDetails() -> Node<HTML.BodyContext> {
+    .raw("""
+      <section class="echo-gallery">
+        <div class="screens-grid" tabindex="0" role="region" aria-label="Echo screenshots">
           <figure class="screen-figure">
             <div class="screen-frame"><img src="/images/screenshots/echo/merchant-player.webp" width="1206" height="2622" loading="lazy" decoding="async" alt="Echo Now Playing screen for The Merchant of Venice — The Novel, with its square audiobook cover and teal playback controls"></div>
             <figcaption class="screen-caption"><strong>Colours from your cover.</strong> <em>The Merchant of Venice — The Novel</em> gives the player its teal palette.</figcaption>
@@ -2332,8 +2473,8 @@ private func echoDetailMain() -> Node<HTML.BodyContext> {
         </div>
         <ol class="ladder">
           <li class="ladder-row ladder-row-muted"><span class="ladder-num">01</span><p><strong>Chapter sync — table stakes.</strong> <span>Match your audiobook to your ebook chapter by chapter. A growing crowd of apps does this; Echo does too.</span></p></li>
-          <li class="ladder-row"><span class="ladder-num">02</span><p><strong>Word-perfect read-along.</strong> <span>Echo follows the narrator word by word — true karaoke, aligned on-device to the real audio (WhisperKit + CoreML), not snapped to the nearest chapter.</span></p></li>
-          <li class="ladder-row ladder-row-gold"><span class="ladder-num">03</span><p><strong>Turn it into memory.</strong> <span>One tap makes any passage a spaced-repetition flashcard with its audio snippet attached — reviewed on iPhone, Watch, and Mac until you own it.</span></p></li>
+          <li class="ladder-row"><span class="ladder-num">02</span><p><strong>Word-perfect read-along.</strong> <span>Echo highlights each word as the narrator speaks it. WhisperKit and CoreML work out the timing on your device.</span></p></li>
+          <li class="ladder-row ladder-row-gold"><span class="ladder-num">03</span><p><strong>Turn it into memory.</strong> <span>One tap makes a flashcard with the passage’s audio attached. Echo uses FSRS-4.5 to schedule reviews on iPhone, Apple Watch, and Mac.</span></p></li>
         </ol>
       </section>
 
@@ -2377,7 +2518,7 @@ private func echoDetailMain() -> Node<HTML.BodyContext> {
             <p class="echo-cta-lede">Free on the App Store, with an optional one-time Echo Pro. Guides, a devlog, and an open beta for early builds.</p>
             <div class="echo-cta-actions">
               <a class="btn btn-gold" href="https://apps.apple.com/ca/app/audiobook-study-player-echo/id6779836394">Download on the App Store</a>
-              <a class="btn btn-gray" href="/listen/">Listen in your browser</a>
+              <a class="btn btn-outline" href="/listen/">Listen in your browser</a>
             </div>
             <p class="echo-cta-links-label">Guides and help</p>
             <div class="echo-cta-links">
@@ -2388,6 +2529,5 @@ private func echoDetailMain() -> Node<HTML.BodyContext> {
           </div>
         </div>
       </section>
-    </main>
     """)
 }

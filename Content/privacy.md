@@ -7,7 +7,7 @@ MacroMark and Turn Timer do not send your notes, templates or recordings to KinN
 **Which policy applies:**
 
 - **MacroMark, Turn Timer and this website:** this page. The app descriptions below do not describe Echo or the native NS Marks The Spot app.
-- **Echo:** the [Echo Privacy Policy](/echo-privacy/) covers local processing, optional network features, community alignment lookup with public uploads deferred for 1.0, permissions, exports and support handling.
+- **Echo:** Echo has its own policy. The [Echo Privacy Policy](/echo-privacy/) covers local processing, optional network features, community alignment lookup with public uploads deferred for 1.0, permissions, exports and support handling.
 - **NS Marks The Spot (native iPhone and iPad app):** its own [privacy policy](/nsmarksthespot-privacy/) governs that app.
 
 ## MacroMark and Turn Timer
