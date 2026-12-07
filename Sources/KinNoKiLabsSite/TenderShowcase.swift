@@ -288,7 +288,13 @@ private func disclaimerNode() -> Node<HTML.BodyContext> {
 }
 
 private func factGrid(for record: TenderRecord) -> Node<HTML.BodyContext> {
-    .dl(
+    let checkedDay = NSRegularExpression.escapedPattern(for: formattedDate(record.checkedAt))
+    let addendaStatus = displayFact(record.addendaStatus).replacingOccurrences(
+        of: " on \(checkedDay)\\b",
+        with: "",
+        options: .regularExpression
+    )
+    return .dl(
         .class("tender-fact-grid"),
         .div(.dt(.text("Tender ID")), .dd(.text(record.tenderID))),
         .div(.dt(.text("Issuer")), .dd(.text(record.issuer))),
@@ -300,7 +306,7 @@ private func factGrid(for record: TenderRecord) -> Node<HTML.BodyContext> {
         .div(.dt(.text("Published")), .dd(timeNode(record.publishedAt, formattedDateTime(record.publishedAt)))),
         .div(.dt(.text("Closing")), .dd(timeNode(record.closingAt, formattedDateTime(record.closingAt)))),
         .div(.dt(.text("Document access")), .dd(.text(displayFact(record.documentAccess)))),
-        .div(.dt(.text("Addenda status")), .dd(.text(displayFact(record.addendaStatus))))
+        .div(.dt(.text("Addenda status")), .dd(.text(addendaStatus)))
     )
 }
 
@@ -486,6 +492,7 @@ func tenderShowcaseMain(records: [TenderRecord]) -> Node<HTML.BodyContext> {
             // Self-serve pack
             .section(
                 .class("tender-feature reveal"),
+                .id("pack"),
                 .h2(.text("Tender Starter pack")),
                 .p(.class("tender-offer-lead"), .text("Run your own review with these three files.")),
                 .ul(
@@ -560,7 +567,7 @@ func tenderDetailMain(record: TenderRecord) -> Node<HTML.BodyContext> {
         .section(
             .class("tender-next"),
             .h2(.text("Next step")),
-            .p(.text("Want a brief like this for an open tender? Send its public URL or ID for a free custom preview.")),
+            .p(.text("Want a brief like this for an open tender? Email me its public URL or ID.")),
             .div(
                 .class("tender-actions"),
                 .a(.class("btn btn-gold tender-request"), .href(tenderRequestHref), .text("Request a free custom preview"))
