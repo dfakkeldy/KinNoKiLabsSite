@@ -196,8 +196,9 @@ a { color: inherit; }
 .btn-outline {
   background: transparent;
   color: var(--text);
-  border-color: color-mix(in srgb, var(--gold-500) 45%, var(--separator));
+  border-color: #9a8454;
 }
+[data-theme="light"] .btn-outline:not(:hover) { border-color: #8c764b; }
 .btn-outline:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--gold-500) 8%, transparent); border-color: var(--gold-500); }
 .btn-outline:active { transform: scale(0.97); }
 
@@ -235,21 +236,36 @@ p .link-quiet, li .link-quiet { font-size: inherit; }
 }
 .skip-link {
   position: absolute;
-  inset: 8px auto auto var(--gutter);
+  inset: 0;
   z-index: 1;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 8px;
+  padding-inline: max(var(--gutter), calc((100% - var(--max-width)) / 2 + var(--gutter)));
   background: var(--surface);
   color: var(--text);
   font-weight: 600;
 }
 .skip-link:not(:focus-visible) { clip-path: inset(50%); }
-.skip-link:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
-main#main { scroll-margin-top: 76px; }
-.keep-together { white-space: nowrap; }
+.skip-link:focus-visible { outline: 3px solid var(--text); outline-offset: -3px; }
+main#main, :where(main, .site-footer) :focus-visible { scroll-margin-top: 76px; }
+/* Each dot sits in the gap before its label. The left edge clips it when
+   that label starts a row. The label carries the dot with it when it wraps. */
+.separated-labels {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-inline-size: 100%;
+  column-gap: 1em;
+  overflow: clip;
+  text-align: start;
+  vertical-align: top;
+}
+.separated-labels > span { position: relative; max-inline-size: 100%; }
+.label-separator {
+  position: absolute;
+  inset-inline-end: 100%;
+  inline-size: 1em;
+  text-align: center;
+}
 
 .site-nav {
   display: flex;
@@ -401,7 +417,6 @@ body[class^="page-"] > main { flex: 1 0 auto; width: 100%; }
 /* One vertical rhythm: every block in a page sits one --block-gap below the last. */
 .page > * + * { margin-top: var(--block-gap); }
 .page > .page-footnote { margin-top: 28px; }
-.page > .scope-chips { margin-top: clamp(36px, 5vw, 48px); }
 
 .page-head { max-width: 760px; }
 .page-head .eyebrow { margin-bottom: 16px; }
@@ -456,6 +471,10 @@ body[class^="page-"] > main { flex: 1 0 auto; width: 100%; }
 
 .hero-copy { position: relative; max-width: 960px; margin: 0 auto; padding: clamp(88px, 12vw, 152px) var(--gutter) clamp(48px, 6vw, 72px); text-align: center; }
 .hero-copy .eyebrow { margin-bottom: 20px; }
+@media (max-width: 340px) {
+  .studio-location { flex-direction: column; align-items: center; text-align: center; }
+  .studio-location .label-separator { display: none; }
+}
 .hero-copy h1 { font-weight: 650; font-size: var(--text-hero); line-height: 1.02; letter-spacing: -0.032em; margin-bottom: 26px; }
 .hero-metal {
   background: linear-gradient(120deg,
@@ -683,7 +702,6 @@ body:has(.closing) .site-footer { margin-top: var(--block-gap); }
 @media (min-width: 700px) {
   .card-grid .app-card-meta { min-height: 76px; align-content: start; }
 }
-.platforms > .keep-together { display: inline-block; }
 
 /* Apps index: use one row layout so
    copy of different lengths never leaves holes in a card grid. */
@@ -701,9 +719,6 @@ body:has(.closing) .site-footer { margin-top: var(--block-gap); }
 /* Every app row ends in the same chevron, so all four advertise one affordance. */
 .app-list > .app-card > .app-card-chevron { grid-column: 4; grid-row: 1 / span 3; align-self: center; color: var(--text-muted); transition: transform 0.2s var(--ease), color 0.2s ease; }
 .app-list > .app-card:hover > .app-card-chevron { color: var(--gold-text); transform: translateX(3px); }
-/* Echo's four platforms wrap inside the narrow meta column, in balanced
-   lines so "Apple Watch" never splits. */
-.app-list > .app-card .app-card-meta .platforms { text-wrap: balance; }
 /* Hover: the row's edge warms to the gold hairline as its chevron nudges. */
 .app-list > .app-card:hover { border-color: color-mix(in srgb, var(--gold-500) 45%, var(--separator)); }
 /* The closing pointer is a quiet row link, at the page's normal rhythm. */
@@ -743,7 +758,7 @@ body:has(.app-list) .site-footer { margin-top: var(--block-gap); }
   .app-list > .app-card .app-card-meta { grid-column: 1 / -1; }
   .app-list > .app-card > :is(h2, h3):not(.app-icon):not(.app-card-meta):not(.app-card-chevron) { grid-column: 2; grid-row: 1; align-self: center; margin: 0; }
   .app-list > .app-card > .app-card-chevron { grid-column: 3; grid-row: 1; }
-  .app-list > .app-card .app-card-meta { grid-row: auto; flex-direction: row; flex-wrap: wrap; margin-top: 16px; padding: 14px 0 0; border-left: 0; border-top: 1px solid var(--separator); }
+  .app-list > .app-card .app-card-meta { grid-row: auto; margin-top: 16px; padding: 14px 0 0; border-left: 0; border-top: 1px solid var(--separator); }
   .app-list > .app-card p:first-of-type { margin-top: 14px; }
 }
 @media (max-width: 400px) {
@@ -770,6 +785,8 @@ body:has(.app-list) .site-footer { margin-top: var(--block-gap); }
 .status-chip-muted::before { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
 .app-hero-copy:has(.status-chip-muted) .app-hero-tagline { color: var(--text-muted); }
 .platforms { font-size: 12.5px; color: var(--text-muted); }
+.platforms > span { white-space: nowrap; }
+.echo-page-head .app-hero-meta .platforms > span:last-child { white-space: normal; }
 
 /* ── App screenshot frames ──────────────────────────── */
 .screens-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: clamp(14px, 2.5vw, 28px); align-items: start; }
@@ -956,7 +973,7 @@ a.chip:focus-visible { outline: 2px solid var(--gold-text); outline-offset: 2px;
 .services-hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
 .system-map { position: relative; background: color-mix(in srgb, var(--gold-500) 6%, var(--surface)); border: 1px solid var(--gold-hairline); border-radius: var(--radius-bento); box-shadow: var(--shadow-card); padding: clamp(22px, 3vw, 30px); overflow: hidden; }
 .system-map-label { position: relative; color: var(--gold-text); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; margin: 0 0 14px; }
-.system-map-nodes { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; }
+.system-map-nodes { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px 24px; }
 .system-map-node { display: flex; align-items: center; min-width: 0; background: var(--surface); border: 1px solid var(--separator); border-radius: 12px; padding: 11px 12px; color: var(--text-muted); font-size: 13px; line-height: 1.35; }
 .system-map-connector { width: 1px; height: 24px; margin-inline: auto; background: var(--gold-text); }
 .system-map-result { position: relative; display: flex; flex-direction: column; gap: 2px; background: color-mix(in srgb, var(--gold-500) 11%, var(--surface)); border: 1px solid color-mix(in srgb, var(--gold-500) 35%, var(--separator)); border-radius: 14px; padding: 15px 16px; text-align: center; }
@@ -969,15 +986,10 @@ a.chip:focus-visible { outline: 2px solid var(--gold-text); outline-offset: 2px;
 .system-map-method { position: relative; margin: 6px auto; width: fit-content; padding: 3px 12px; border: 1px solid var(--gold-hairline); border-radius: var(--radius-pill); background: var(--surface); color: var(--gold-text); font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; }
 .services-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 30px; }
 #how-engagements-start { scroll-margin-top: 88px; }
-.scope-chips .chip-row { gap: 10px 28px; }
+.page > .scope-chips, .scope-chips .chip-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 24px; }
+.scope-chips .eyebrow { margin: 0; }
 .scope-chips .chip { display: inline-flex; align-items: baseline; gap: 10px; padding: 0; border: 0; border-radius: 0; background: none; font-size: 15px; color: var(--text); }
-.scope-chips .chip::before { content: ""; width: 6px; height: 6px; flex: none; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--gold-500) 75%, var(--text)); transform: translateY(-2px); }
-.scope-chips .chip-optional { color: var(--text-muted); }
-.scope-chips .chip-optional::before { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
-/* The scope list sits on a fixed grid so its rows align (3 / 2 / 1 across). */
-.scope-chips .chip-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 32px; }
-@media (max-width: 959px) { .scope-chips .chip-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 559px) { .scope-chips .chip-row { grid-template-columns: minmax(0, 1fr); } }
+.scope-chips .chip::before { content: ""; width: 6px; height: 6px; flex: none; border-radius: var(--radius-pill); background: var(--gold-text); transform: translateY(-2px); }
 /* The diagram's inputs are labels, not controls: no tile, no border, just a
    leading dot, so nothing in the map looks pressable. */
 .system-map .system-map-node { gap: 9px; padding: 6px 0; background: none; border: 0; border-radius: 0; }
@@ -1024,9 +1036,6 @@ a.chip:focus-visible { outline: 2px solid var(--gold-text); outline-offset: 2px;
   .services-hero-grid .page-lede { margin-top: 12px; line-height: 1.5; }
 }
 .offer-card .offer-note { text-wrap: wrap; }
-@media (min-width: 560px) {
-  .scope-chips .chip-row { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 860px; }
-}
 @media (min-width: 760px) {
   .services-hero-grid { align-items: start; }
   .services-hero-grid > .system-map { margin-top: 40px; }
@@ -1127,8 +1136,11 @@ a.support-row:hover { transform: translateY(-1px); border-color: color-mix(in sr
 /* One radius and a hairline ring for every app icon, so dark icons keep an
    edge on dark rows. */
 .support-row-icon { width: 36px; height: 36px; flex: none; object-fit: cover; }
-.support-app-links { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.row-list.support-list { display: grid; grid-auto-rows: 1fr; }
+.support-map-sub { display: flex; flex-wrap: wrap; align-items: center; }
+.support-app-links { display: inline-flex; flex-wrap: wrap; gap: 0 16px; }
 .support-app-links a { display: inline-flex; align-items: center; min-height: 24px; font-size: 13.5px; }
+.support-row-spacer { flex: 0 0 16px; margin-inline-start: auto; }
 .prose #iphone-help { scroll-margin-top: 76px; }
 /* A row's release state leads its subline as a small status chip. */
 .support-row-sub .status-chip { display: inline-flex; gap: 5px; margin: 1px 6px 1px 0; padding: 1px 8px; font-size: 11px; line-height: 1.5; vertical-align: 1px; }
@@ -1143,6 +1155,7 @@ a.support-row:hover { transform: translateY(-1px); border-color: color-mix(in sr
 /* Support and 404 lists (council pass C, marketing-b). The catch-all email
    row closes the list: it stands a step apart on a gold hairline. */
 .row-list > .support-row[href^="mailto:"] { margin-top: 10px; border-color: var(--gold-hairline); }
+.support-list > .support-row[href^="mailto:"] { margin-top: 0; }
 /* 404 (pass D): the row matching the mistyped path's section moves to the
    top (inline script) and takes the gold edge as the likely destination. */
 .row-list > .support-row.is-likely { border-color: var(--gold-hairline); background: color-mix(in srgb, var(--gold-500) 6%, var(--surface)); }
@@ -1351,7 +1364,7 @@ a.support-row:hover { transform: translateY(-1px); border-color: color-mix(in sr
 .echo-page-head { max-width: calc(var(--narrow-width) + 2 * var(--gutter)); margin: 0 auto; padding: clamp(16px, 5vw, 56px) var(--gutter) 0; }
 .echo-page-head .back-link { margin-bottom: 8px; }
 .echo-page-head .app-hero { margin-bottom: 12px; }
-.echo-hero-feature { flex-basis: 100%; color: var(--text-muted); font-size: 14px; margin: 0; }
+.echo-hero-feature { color: var(--text-muted); font-size: 14px; line-height: 1.4; margin: 0; }
 .echo-cta-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 22px; }
 .echo-source-link { display: inline-flex; align-items: center; gap: 8px; }
 /* Every Echo section shares the site container, so all section heads start
@@ -1414,7 +1427,6 @@ a.support-row:hover { transform: translateY(-1px); border-color: color-mix(in sr
 .screens-hint { display: none; }
 @media (max-width: 759px) {
   .screens-hint { display: block; margin: 10px 0 0; text-align: center; font-size: 13px; font-weight: 500; color: var(--text-muted); }
-  .screens-hint span { color: var(--gold-text); }
 }
 /* Phone: ladder numbers sit above their text so the copy gets the card's
    full width. */
@@ -1460,7 +1472,8 @@ a.support-row:hover { transform: translateY(-1px); border-color: color-mix(in sr
 /* The guides sit under a hairline and a small label, one step below the two actions. */
 .echo-cta-links-label { max-width: 900px; margin: 32px auto 0; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.10); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(245, 245, 247, 0.62); }
 /* The closing Echo panel uses the same outline on its dark surface. */
-.band-dark .btn-outline { color: #f5f5f7; border-color: #9a8454; }
+.band-dark .btn-outline { color: #f5f5f7; }
+[data-theme="light"] .band-dark .btn-outline:not(:hover) { border-color: #9a8454; }
 .echo-cta-link { color: rgba(245, 245, 247, 0.72); text-decoration: underline; text-decoration-color: rgba(201, 162, 75, 0.5); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .echo-cta-link:hover { color: #f5f5f7; }
 /* Phone: the guides become a left-aligned list of full-width 44px rows
@@ -1479,8 +1492,6 @@ a.support-row:hover { transform: translateY(-1px); border-color: color-mix(in sr
 .app-hero-copy { display: grid; gap: 8px; }
 .app-hero .app-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 2px 0 0; }
 .app-hero-note { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--text-muted); }
-.screen-frame.app-hero-frame { padding: 5px; border-radius: 24px; }
-.app-hero-frame img.app-hero-icon { width: 78px; height: 78px; border-radius: var(--radius-icon); box-shadow: none; }
 .app-hero-icon { width: 88px; height: 88px; border-radius: var(--radius-icon); box-shadow: 0 0 0 1px var(--separator), 0 2px 12px rgba(0, 0, 0, 0.22); object-fit: contain; flex: none; }
 .app-hero-title { font-weight: 650; font-size: var(--text-title); line-height: 1.06; letter-spacing: -0.025em; margin: 0; }
 .app-hero-tagline { font-size: 17px; font-weight: 500; color: var(--text); margin: 0; }
@@ -1555,19 +1566,24 @@ a.support-row:hover { transform: translateY(-1px); border-color: color-mix(in sr
 .prose > .beta-help { margin: 0; font-size: 16px; line-height: 1.6; color: var(--text-muted); }
 .prose > .app-actions + hr { margin: 40px 0; }
 .prose > .eyebrow { margin-bottom: 14px; }
-@media (max-width: 559px) {
+@media (max-width: 640px) {
   .app-hero { gap: 6px 12px; }
   .app-hero-icon { width: 54px; height: 54px; }
-  .app-hero-frame img.app-hero-icon { width: 44px; height: 44px; }
-  .app-hero > :is(.app-hero-icon, .app-hero-frame) { grid-row: 1 / span 3; }
   .app-hero-copy { display: contents; }
-  .app-hero-copy > :is(.status-chip, .app-hero-title, .app-hero-tagline) { grid-column: 2; }
+  .app-hero-copy > * { grid-column: 1 / -1; }
+  .app-hero-copy > .status-chip { grid-area: 1 / 2; align-self: center; }
   .app-hero-title { font-size: clamp(26px, 8vw, 34px); }
   .app-hero-tagline { font-size: 15px; line-height: 1.45; }
-  .app-hero-copy > :is(.app-actions, .app-hero-meta) { grid-column: 1 / -1; }
+  .app-hero .app-actions { display: grid; }
+  .app-hero .app-actions > .btn { width: 100%; padding-inline: 12px; }
   .app-hero-meta { gap: 2px; }
-  .echo-page-head .app-hero { margin-bottom: 8px; }
+  .echo-page-head .app-hero { row-gap: 4px; margin-bottom: 8px; }
   .echo-page-head .back-link { min-height: 32px; margin-bottom: 4px; }
+  .echo-page-head .echo-source-link { min-height: 24px; font-size: 13px; }
+}
+@media (390px <= width <= 640px) {
+  .echo-page-head .app-hero .app-actions { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+  .echo-page-head .app-actions > .btn { padding-inline: 8px; font-size: 15px; }
 }
 /* ── App detail pacing (design council, round 2) ──────
    Long app pages get their structure from the Markdown already there:
@@ -5077,6 +5093,9 @@ fieldset.game-audio-controls .game-audio-channel button { justify-self: stretch;
   padding: var(--page-pad-top) var(--gutter) 24px;
 }
 .tender-detail { max-width: calc(var(--narrow-width) + 2 * var(--gutter)); }
+@media (max-width: 599px) {
+  .tender-detail { padding-top: 20px; }
+}
 
 .tender-main section,
 .tender-detail section { margin-bottom: var(--block-gap); }
@@ -5241,7 +5260,7 @@ fieldset.game-audio-controls .game-audio-channel button { justify-self: stretch;
   margin: 0 0 20px;
   max-width: 72ch;
 }
-.tender-pack-list {
+:is(.tender-pack-list, .tender-preview-list) {
   list-style: none;
   padding: 0;
   margin: 0 0 24px;
@@ -5249,13 +5268,13 @@ fieldset.game-audio-controls .game-audio-channel button { justify-self: stretch;
   flex-direction: column;
   gap: 8px;
 }
-.tender-pack-list li {
+:is(.tender-pack-list, .tender-preview-list) li {
   font-size: 14px;
   color: var(--text-muted);
   padding-left: 20px;
   position: relative;
 }
-.tender-pack-list li::before {
+:is(.tender-pack-list, .tender-preview-list) li::before {
   content: "✓";
   position: absolute;
   left: 0;
@@ -5267,7 +5286,7 @@ fieldset.game-audio-controls .game-audio-channel button { justify-self: stretch;
 .tender-offers > .tender-preview { grid-area: preview; }
 .tender-offers > .tender-feature { grid-area: pack; }
 @media (min-width: 860px) {
-  .tender-offers { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "preview pack" "diagnostic ."; }
+  .tender-offers { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "preview pack" "diagnostic diagnostic"; }
 }
 .tender-main .tender-offers > section { display: flex; flex-direction: column; align-items: flex-start; margin: 0; }
 .tender-offers .btn { margin-top: auto; }
@@ -5487,11 +5506,19 @@ fieldset.game-audio-controls .game-audio-channel button { justify-self: stretch;
   font-weight: 500;
 }
 .tender-fact-grid > div { padding: 10px 0; border-bottom: 1px solid var(--separator); line-height: 1.5; }
-@media (max-width: 480px) {
+@media (360px <= width <= 480px) {
+  .tender-source-facts { padding: 14px; }
+  .tender-source-facts h2 { margin-bottom: 8px; }
+  .tender-fact-grid > div { grid-template-columns: 7.25rem minmax(0, 1fr); gap: 6px; padding-block: 5px; font-size: 13.5px; line-height: 1.4; }
+  .tender-source-facts .tender-official-links { margin-top: 12px; }
+  .tender-source-facts .tender-disclaimer { margin-top: 10px; font-size: 13px; line-height: 1.4; }
+}
+@media (width < 360px) {
   .tender-fact-grid > div { grid-template-columns: 1fr; gap: 2px; font-size: 14px; }
 }
 .tender-fact-grid dd {
   color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 .tender-official-links {
