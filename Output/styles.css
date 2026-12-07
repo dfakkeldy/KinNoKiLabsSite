@@ -813,7 +813,7 @@ body:has(.app-list) .site-footer { margin-top: var(--block-gap); }
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
 }
 [data-theme="light"] .screen-frame { background: #dcdcdf; border-color: #b4b4ba; box-shadow: var(--shadow-card); }
-.screens-grid:focus-visible { outline: 3px solid var(--text); outline-offset: -3px; border-radius: 8px; }
+.screens-grid:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; border-radius: 8px; }
 .screen-frame img { width: 100%; height: auto; display: block; border-radius: 34px; }
 .watch-row { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(14px, 2.5vw, 28px); margin-top: clamp(24px, 4vw, 40px); }
 .watch-figure { width: min(238px, 100%); }
@@ -824,8 +824,8 @@ body:has(.app-list) .site-footer { margin-top: var(--block-gap); }
 /* Phones: the three screens become a swipeable row (the next one peeks in),
    and the two watches sit side by side. */
 @media (max-width: 759px) {
-  .screens-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; margin-inline: calc(-1 * var(--gutter)); padding: 6px var(--gutter) 10px; scrollbar-width: none; }
-  .screens-grid:focus-visible { outline-offset: -6px; }
+  .screens-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; margin-inline: 0; padding: 6px 8px 10px; scrollbar-width: none; }
+  .screens-grid:focus-visible { outline-offset: 2px; }
   .screens-grid::-webkit-scrollbar { display: none; }
   .screens-grid > .screen-figure { flex: 0 0 min(68%, 280px); scroll-snap-align: center; }
   .watch-row { flex-wrap: nowrap; }
