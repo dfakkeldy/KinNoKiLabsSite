@@ -370,7 +370,7 @@ func tenderShowcaseMain(records: [TenderRecord]) -> Node<HTML.BodyContext> {
             .a(
                 .class("back-link back-link-next tender-hero-jump"),
                 .href("#preview"),
-                .text("Send your own tender for a free preview"),
+                .text("Send your own tender for a free starting brief"),
                 iconArrowDown()
             )
         ),
@@ -455,7 +455,7 @@ func tenderShowcaseMain(records: [TenderRecord]) -> Node<HTML.BodyContext> {
             .section(
                 .class("tender-preview reveal"),
                 .id("preview"),
-                .h2(.text("Free custom tender preview")),
+                .h2(.text("Free starting brief for your tender")),
                 .p(.class("tender-offer-lead"), .text("Email me the public tender URL or ID, your company or type of work, your contact details, and why the tender might fit. I’ll send you a free one-page starting brief without an account, an upload, or any obligation.")),
                 .p(.class("tender-source-note"), .text("I take a limited number of requests each month.")),
                 .a(
@@ -543,7 +543,7 @@ func tenderDetailMain(record: TenderRecord) -> Node<HTML.BodyContext> {
         .section(
             .class("tender-next"),
             .h2(.text("Next step")),
-            .p(.text("Want a brief like this for an open tender? Send its public URL or ID for a free one-page preview.")),
+            .p(.text("Want a brief like this for an open tender? Send its public URL or ID for a free one-page starting brief.")),
             .div(
                 .class("tender-actions"),
                 .a(.class("btn btn-gold tender-request"), .href(tenderRequestHref), .text("Request a free custom preview"))
