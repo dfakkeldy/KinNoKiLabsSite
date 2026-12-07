@@ -30,7 +30,7 @@ Contractors with capacity for municipal road and sidewalk construction work, inc
 
 ## Questions to verify
 
-- What are the specific locations and scope quantities in the official documents?
+- Which locations do the official documents list, and how much work is at each?
 - Is there a pre-bid meeting or site visit, and is attendance mandatory?
 - What bonding, insurance, and prequalification requirements are stated?
 - What is the evaluation method (price-only, or combined technical and price)?

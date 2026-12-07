@@ -370,7 +370,7 @@ func tenderShowcaseMain(records: [TenderRecord]) -> Node<HTML.BodyContext> {
             .a(
                 .class("back-link back-link-next tender-hero-jump"),
                 .href("#preview"),
-                .text("Send your own tender for a free starting brief"),
+                .text("Send your own tender for a free custom preview"),
                 iconArrowDown()
             )
         ),
@@ -455,8 +455,16 @@ func tenderShowcaseMain(records: [TenderRecord]) -> Node<HTML.BodyContext> {
             .section(
                 .class("tender-preview reveal"),
                 .id("preview"),
-                .h2(.text("Free starting brief for your tender")),
-                .p(.class("tender-offer-lead"), .text("Email me the public tender URL or ID, your company or type of work, your contact details, and why the tender might fit. I’ll send you a free one-page starting brief without an account, an upload, or any obligation.")),
+                .h2(.text("Free custom preview")),
+                .p(.class("tender-offer-lead"), .text("I’ll send you a free one-page starting brief without an account, an upload, or any obligation. Email me the details below.")),
+                .ul(
+                    .class("tender-preview-list"),
+                    .attribute(named: "role", value: "list"),
+                    .li(.text("Public tender URL or ID")),
+                    .li(.text("Your company or type of work")),
+                    .li(.text("Your contact details")),
+                    .li(.text("Why the tender might fit"))
+                ),
                 .p(.class("tender-source-note"), .text("I take a limited number of requests each month.")),
                 .a(
                     .class("btn btn-gold tender-request"),
@@ -464,7 +472,7 @@ func tenderShowcaseMain(records: [TenderRecord]) -> Node<HTML.BodyContext> {
                     .text("Request a free custom preview")
                 )
             ),
-            .p(.class("tender-diagnostic"), .text("For a more detailed review, I offer a paid Tender-to-Bid Diagnostic. I check compliance, list questions, and make a document checklist for one tender.")),
+            .p(.class("tender-diagnostic"), .text("For a more detailed review, I offer a paid Tender-to-Bid Diagnostic. I check the compliance requirements, list the questions to ask, and make a document checklist for one tender.")),
             // Self-serve pack
             .section(
                 .class("tender-feature reveal"),
@@ -473,6 +481,7 @@ func tenderShowcaseMain(records: [TenderRecord]) -> Node<HTML.BodyContext> {
                 .p(.class("tender-offer-lead"), .text("Download the KinNoKi Tender Starter pack to run your own review with the three files below.")),
                 .ul(
                     .class("tender-pack-list"),
+                    .attribute(named: "role", value: "list"),
                     .li(.text("tender-starter-guide.pdf — tagged, accessible PDF")),
                     .li(.text("tender-review-workbook.xlsx — eight review-tracking sheets")),
                     .li(.text("official-sources.txt — plain-text index of authoritative sources"))
@@ -543,7 +552,7 @@ func tenderDetailMain(record: TenderRecord) -> Node<HTML.BodyContext> {
         .section(
             .class("tender-next"),
             .h2(.text("Next step")),
-            .p(.text("Want a brief like this for an open tender? Send its public URL or ID for a free one-page starting brief.")),
+            .p(.text("Want a brief like this for an open tender? Send its public URL or ID for a free custom preview.")),
             .div(
                 .class("tender-actions"),
                 .a(.class("btn btn-gold tender-request"), .href(tenderRequestHref), .text("Request a free custom preview"))
