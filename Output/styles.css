@@ -582,6 +582,7 @@ body[class^="page-"] > main { flex: 1 0 auto; width: 100%; }
 /* Button on its own row, the two quiet links side by side beneath it. */
 .flagship-actions { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 16px 22px; }
 .flagship-body > .platforms { margin: 0 0 18px; }
+.flagship-price { margin: 0 0 8px; font-size: 13.5px; line-height: 1.4; color: var(--text-muted); }
 .flagship-actions .btn { grid-column: 1 / -1; justify-self: start; }
 @media (max-width: 1023px) {
   .flagship-actions { grid-template-columns: 1fr; gap: 14px; }
@@ -616,7 +617,7 @@ body[class^="page-"] > main { flex: 1 0 auto; width: 100%; }
 .band-lede { font-size: 16px; line-height: 1.6; color: var(--text-muted); margin: 0 0 24px; max-width: 56ch; }
 .band-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .band-actions-row { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 4px; }
-.band-actions-panel { justify-content: center; padding: clamp(22px, 3vw, 30px); background: var(--tinted-surface); border: 1px solid var(--separator); border-radius: var(--radius-card); }
+.band-actions-panel { justify-content: center; padding: clamp(22px, 3vw, 30px); }
 .band-prompt { font-size: 17px; font-weight: 600; line-height: 1.4; margin: 0; }
 .band-note { font-size: 13.5px; line-height: 1.55; color: var(--text-muted); margin: 0; }
 /* Home services band: pitch and actions left, the three offerings as a
@@ -627,8 +628,6 @@ body[class^="page-"] > main { flex: 1 0 auto; width: 100%; }
    closes it (marketing-a pass C). */
 .home-services-copy { grid-area: copy; align-self: end; }
 .home-services-actions { grid-area: actions; align-self: start; margin-top: 16px; }
-.home-services-actions .band-actions-row { margin-top: 0; }
-.home-services-actions .band-note { margin-top: 8px; }
 .home-services > .offer-lines { grid-area: list; }
 .offer-lines { gap: 0; }
 .offer-lines li { padding: 16px 0; border-top: 1px solid var(--gold-hairline); line-height: 1.4; }
@@ -943,7 +942,7 @@ a.chip:focus-visible { outline: 2px solid var(--gold-text); outline-offset: 2px;
 }
 @media (max-width: 559px) {
   .split-services.band { padding: 24px 20px; }
-  .split-services .band-actions-panel { padding: 0; background: none; border: 0; box-shadow: none; }
+  .split-services .band-actions-panel { padding: 0; }
 }
 
 /* ── Quiet row link (arrow / mail rows) ─────────────── */
@@ -1376,7 +1375,6 @@ a.support-row:hover,
 .echo-page-head { max-width: calc(var(--narrow-width) + 48px + 2 * var(--gutter)); margin: 0 auto; padding: clamp(16px, 5vw, 56px) var(--gutter) 0; }
 .echo-page-head .back-link { margin-bottom: 8px; }
 .echo-page-head .app-hero { margin-bottom: 12px; }
-.echo-hero-feature { color: var(--text-muted); font-size: 14px; line-height: 1.4; margin: 0; }
 .echo-cta-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 22px; }
 .echo-source-link { display: inline-flex; align-items: center; gap: 8px; min-height: 24px; white-space: nowrap; }
 /* Every Echo section shares the site container, so all section heads start
@@ -1507,8 +1505,13 @@ a.support-row:hover,
 .app-hero-icon { width: 88px; height: 88px; border-radius: var(--radius-icon); box-shadow: 0 0 0 1px var(--separator), 0 2px 12px rgba(0, 0, 0, 0.22); object-fit: contain; flex: none; }
 .app-hero-title { font-weight: 650; font-size: var(--text-title); line-height: 1.06; letter-spacing: -0.025em; margin: 0; }
 .app-hero-tagline { font-size: 17px; font-weight: 500; color: var(--text); margin: 0; }
+.app-hero-feature { color: var(--text-muted); font-size: 14px; line-height: 1.4; margin: 0; }
 .app-hero-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
-.app-hero-price { font-size: 12.5px; color: var(--text-muted); text-wrap: balance; }
+.app-hero-price { font-size: 12.5px; color: var(--text-muted); text-wrap: pretty; }
+@media (max-width: 359px) {
+  /* Give the price room to wrap before "one-time" on the narrowest pages. */
+  .app-hero-price { max-inline-size: 30ch; }
+}
 .app-hero-meta:empty { display: none; }
 .app-monogram { display: inline-flex; align-items: center; justify-content: center; background: var(--fill); font-weight: 600; font-size: 40px; color: var(--gold-text); }
 /* The closing "Project site | Source | Help" line of an app page is a quiet
@@ -1596,7 +1599,7 @@ a.support-row:hover,
   .echo-page-head .app-hero { row-gap: 4px; margin-bottom: 8px; }
   .echo-page-head .echo-source-link { min-height: 24px; font-size: 13px; }
 }
-@media (390px <= width <= 640px) {
+@media (481px <= width <= 640px) {
   .echo-page-head .app-hero .app-actions { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
   .echo-page-head .app-actions > .btn { padding-inline: 8px; font-size: 15px; }
 }
@@ -5629,8 +5632,8 @@ fieldset.game-audio-controls .game-audio-channel button { justify-self: stretch;
   color: var(--text);
 }
 
-/* Closing step on a brief: the free preview, the official notice, and
-   the way back. The disclaimer then sits under it as fine print. */
+/* Closing step on a brief: the free preview, the paid Diagnostic, and
+   the way back to the other examples. */
 .tender-next {
   margin-top: var(--block-gap);
   padding-top: 28px;
@@ -5651,6 +5654,7 @@ fieldset.game-audio-controls .game-audio-channel button { justify-self: stretch;
   max-width: 60ch;
 }
 .tender-next .tender-actions { margin-bottom: 12px; }
+.tender-next .tender-diagnostic { font-size: 14px; text-wrap: wrap; }
 .tender-next .back-link { margin-bottom: 0; }
 /* Phone: two chips of different lengths stacked raggedly, so the
    official links become equal-width link rows, label left and the
