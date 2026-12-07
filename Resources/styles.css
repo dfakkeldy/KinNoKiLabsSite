@@ -824,7 +824,7 @@ body:has(.app-list) .site-footer { margin-top: var(--block-gap); }
 /* Phones: the three screens become a swipeable row (the next one peeks in),
    and the two watches sit side by side. */
 @media (max-width: 759px) {
-  .screens-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; margin-inline: 0; padding: 6px 8px 10px; scrollbar-width: none; }
+  .screens-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; margin-inline: 0; padding: 6px 8px 10px; scroll-margin-top: 76px; scrollbar-width: none; }
   .screens-grid:focus-visible { outline-offset: 2px; }
   .screens-grid::-webkit-scrollbar { display: none; }
   .screens-grid > .screen-figure { flex: 0 0 min(68%, 280px); scroll-snap-align: center; }
@@ -832,6 +832,9 @@ body:has(.app-list) .site-footer { margin-top: var(--block-gap); }
   .watch-figure { width: min(calc(50% - 7px), 220px); }
   .watch-frame { border-radius: 40px; padding: 6px; }
   .watch-frame img { border-radius: 34px; }
+}
+@media (max-width: 360px) {
+  .screens-grid > .screen-figure { flex-basis: 58%; }
 }
 
 /* ── Checklist / steps / chips (Services) ───────────── */
