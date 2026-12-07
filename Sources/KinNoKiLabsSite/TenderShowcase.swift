@@ -462,7 +462,7 @@ func tenderShowcaseMain(records: [TenderRecord]) -> Node<HTML.BodyContext> {
                     .attribute(named: "role", value: "list"),
                     .li(.text("Public tender URL or ID")),
                     .li(.text("Your company or type of work")),
-                    .li(.text("Your contact details")),
+                    .li(.text("Your name and how you'd like a reply")),
                     .li(.text("Why the tender might fit"))
                 ),
                 .p(.class("tender-source-note"), .text("I take a limited number of requests each month.")),
@@ -472,7 +472,15 @@ func tenderShowcaseMain(records: [TenderRecord]) -> Node<HTML.BodyContext> {
                     .text("Request a free custom preview")
                 )
             ),
-            .p(.class("tender-diagnostic"), .text("For a more detailed review, I offer a paid Tender-to-Bid Diagnostic. I check the compliance requirements, list the questions to ask, and make a document checklist for one tender.")),
+            .p(
+                .class("tender-diagnostic"),
+                .text("For a more detailed review, I offer a paid Tender-to-Bid Diagnostic. I check the compliance requirements, list the questions to ask, and make a document checklist for one tender. "),
+                .a(
+                    .class("link-quiet"),
+                    .href("mailto:hello@kinnokilabs.com?subject=Tender-to-Bid%20Diagnostic"),
+                    .text("Ask about the Diagnostic →")
+                )
+            ),
             // Self-serve pack
             .section(
                 .class("tender-feature reveal"),
@@ -484,9 +492,9 @@ func tenderShowcaseMain(records: [TenderRecord]) -> Node<HTML.BodyContext> {
                     .attribute(named: "role", value: "list"),
                     .li(.text("tender-starter-guide.pdf — tagged, accessible PDF")),
                     .li(.text("tender-review-workbook.xlsx — eight review-tracking sheets")),
-                    .li(.text("official-sources.txt — plain-text index of authoritative sources"))
+                    .li(.text("official-sources.txt — a plain list of the official sources"))
                 ),
-                .p(.class("tender-source-note"), .text("Original summaries and templates only; no official tender documents are redistributed.")),
+                .p(.class("tender-source-note"), .text("The pack holds my own summaries and templates. It includes no official tender documents.")),
                 .a(
                     .class("btn btn-outline tender-download"),
                     .href("/tenders/tender-starter-example.zip"),
