@@ -26,7 +26,7 @@ This is a Request for Proposal (Construction) for street recapitalization, inter
 
 ## Who might examine this opportunity
 
-Contractors with capacity for municipal road and sidewalk construction work, including traffic management, paving, concrete, and related civil trades. The opportunity may also interest engineering firms supporting bid preparation or estimating.
+Contractors who can take on municipal road and sidewalk work, including traffic management, paving, concrete and related civil trades. Engineering firms that help with bids or estimates may also want a look.
 
 ## Questions to verify
 
@@ -44,4 +44,4 @@ Contractors with capacity for municipal road and sidewalk construction work, inc
 
 ## KinNoKi analysis
 
-The Compliance Matrix sheet in the Tender Starter pack can track each stated requirement against your planned response. The point is to find gaps in scope or qualifications early, not at bid opening.
+The Compliance Matrix sheet in the [Tender Starter pack](/tenders/#pack) can track each stated requirement against your planned response. The point is to find gaps in scope or qualifications early, not at bid opening.
