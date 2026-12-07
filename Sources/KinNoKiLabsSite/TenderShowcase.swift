@@ -281,6 +281,8 @@ private let tenderRequestHref =
     + "Contact%20name%20and%20preferred%20reply%3A%0A"
     + "Why%20this%20may%20fit%3A%0A"
 
+private let tenderDiagnosticHref = "mailto:hello@kinnokilabs.com?subject=Tender-to-Bid%20Diagnostic"
+
 private func disclaimerNode() -> Node<HTML.BodyContext> {
     .p(.class("tender-disclaimer"), .text(tenderDisclaimer))
 }
@@ -477,7 +479,7 @@ func tenderShowcaseMain(records: [TenderRecord]) -> Node<HTML.BodyContext> {
                 .text("For a more detailed review, I offer a paid Tender-to-Bid Diagnostic. I check the compliance requirements, list the questions to ask, and make a document checklist for one tender. "),
                 .a(
                     .class("link-quiet"),
-                    .href("mailto:hello@kinnokilabs.com?subject=Tender-to-Bid%20Diagnostic"),
+                    .href(tenderDiagnosticHref),
                     .text("Ask about the Diagnostic →")
                 )
             ),
@@ -485,8 +487,7 @@ func tenderShowcaseMain(records: [TenderRecord]) -> Node<HTML.BodyContext> {
             .section(
                 .class("tender-feature reveal"),
                 .h2(.text("Tender Starter pack")),
-                // The list names the three files, so the lead does not.
-                .p(.class("tender-offer-lead"), .text("Download the KinNoKi Tender Starter pack to run your own review with the three files below.")),
+                .p(.class("tender-offer-lead"), .text("Run your own review with these three files.")),
                 .ul(
                     .class("tender-pack-list"),
                     .attribute(named: "role", value: "list"),
@@ -554,9 +555,8 @@ func tenderDetailMain(record: TenderRecord) -> Node<HTML.BodyContext> {
         ),
         // Editorial analysis (from Markdown body — the five H2 sections)
         .div(.class("tender-analysis prose"), record.item.body.node),
-        // Closing step: one action (the free preview this brief
-        // demonstrates; the official notice is already in the facts card)
-        // and the way back to the other examples.
+        // The free preview is the primary action. A quiet link offers
+        // the paid Diagnostic before the way back to the other examples.
         .section(
             .class("tender-next"),
             .h2(.text("Next step")),
@@ -564,6 +564,11 @@ func tenderDetailMain(record: TenderRecord) -> Node<HTML.BodyContext> {
             .div(
                 .class("tender-actions"),
                 .a(.class("btn btn-gold tender-request"), .href(tenderRequestHref), .text("Request a free custom preview"))
+            ),
+            .p(
+                .class("tender-diagnostic"),
+                .text("Prefer a detailed paid review of one tender? "),
+                .a(.class("link-quiet"), .href(tenderDiagnosticHref), .text("Ask about the Diagnostic →"))
             ),
             .a(.class("back-link"), .href("/tenders/"), iconArrowBack(), .text("All worked examples"))
         )

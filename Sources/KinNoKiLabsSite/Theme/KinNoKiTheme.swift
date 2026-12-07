@@ -1036,6 +1036,7 @@ private func postDetailMain(_ item: Item<KinNoKiLabsSite>, site: KinNoKiLabsSite
     )
 }
 
+private let echoPriceTerms = "Free, with an optional one-time unlock. No subscription."
 private let turnTimerValue = "Make time visible for turns, routines, and rounds you can reuse."
 
 private enum AppPlatform: String, CaseIterable {
@@ -1083,7 +1084,7 @@ private func appPageHero(
             },
             .h1(.class("app-hero-title"), .text(title)),
             .unwrap(value) { .p(.class("app-hero-tagline"), .text($0)) },
-            .unwrap(feature) { .p(.class("echo-hero-feature"), .text($0)) },
+            .unwrap(feature) { .p(.class("app-hero-feature"), .text($0)) },
             actions,
             .div(
                 .class("app-hero-meta"),
@@ -1117,19 +1118,16 @@ private func appItemMain(_ item: Item<KinNoKiLabsSite>) -> Node<HTML.BodyContext
     var price: String?
     if isMacroMark {
         price = "Free, with no subscription."
-        article = article.replacingOccurrences(
-            of: "Tap your Watch complication, speak, lower your wrist, and let MacroMark append the thought to today's note.",
-            with: "Tap MacroMark on your Apple Watch face, speak, and lower your wrist. The note lands in today's Markdown file."
-        ).replacingOccurrences(
-            of: "Capture, daily notes and custom macros are included, with no subscription.",
-            with: "Capture, daily notes and custom macros are included."
-        )
+        article = macroMarkPageBody(article)
     }
     if isTurnTimer {
         price = "Free to download, with an optional one-time Turn Timer Pro purchase."
         article = article.replacingOccurrences(
             of: "Turn Timer 1.0 is live on the App Store and free to download, with an optional one-time Turn Timer Pro purchase. ",
             with: ""
+        ).replacingOccurrences(
+            of: "<h2>Free, with a one-time Pro unlock</h2>",
+            with: "<h2>Free and Pro</h2>"
         )
     }
 
@@ -1146,6 +1144,7 @@ private func appItemMain(_ item: Item<KinNoKiLabsSite>) -> Node<HTML.BodyContext
             icon: appHeroIcon(item),
             status: item.metadata.status,
             value: isTurnTimer ? turnTimerValue : item.metadata.tagline,
+            feature: isMacroMark ? "Tap MacroMark on your Apple Watch face, speak, and lower your wrist. The note lands in today's Markdown file." : nil,
             actions: topActions.map { .raw(String(body[$0])) } ?? .group(),
             platforms: .if(!platforms.isEmpty, .raw(platformList(platforms))),
             price: price,
@@ -1163,6 +1162,38 @@ private func appActionRange(in html: String, className: String) -> Range<String.
     return start.lowerBound..<end.upperBound
 }
 
+private func macroMarkPageBody(_ source: String) -> String {
+    source
+        .replacingOccurrences(
+            of: " Tap your Watch complication, speak, lower your wrist, and let MacroMark append the thought to today's note.",
+            with: ""
+        )
+        .replacingOccurrences(
+            of: "Capture, daily notes and custom macros are included, with no subscription.",
+            with: "Capture, daily notes and custom macros are included."
+        )
+        .replacingOccurrences(
+            of: " The Watch collects, the phone processes, and your vault receives one clean Markdown entry.",
+            with: ""
+        )
+        .replacingOccurrences(
+            of: "Deep links open instant capture without a hunt through app screens.",
+            with: "One tap opens capture, with no hunting through app screens."
+        )
+        .replacingOccurrences(
+            of: "The custom audio path is designed for long, messy thoughts instead of tiny dictated snippets.",
+            with: "Recording is built for long, messy thoughts, not short dictated snippets."
+        )
+        .replacingOccurrences(
+            of: "Recordings are queued durably on the Watch and delivered to iPhone when the connection is ready.",
+            with: "Recordings wait safely on the Watch and move to your iPhone when it connects."
+        )
+        .replacingOccurrences(of: "<strong>Reliability core</strong>", with: "<strong>Captures wait until saved</strong>")
+        .replacingOccurrences(of: "<strong>App Intents</strong>", with: "<strong>Automation</strong>")
+        .replacingOccurrences(of: "retry actions keep capture state visible.", with: "retry actions show where each capture stands.")
+        .replacingOccurrences(of: "Verbal macros turn natural speech into structure.", with: "Spoken macros turn natural speech into structure.")
+}
+
 private func nsMarksPageBody(_ source: String) -> String {
     var body = source
     if let repeatedActions = appActionRange(in: body, className: "app-actions app-actions-end") {
@@ -1172,6 +1203,14 @@ private func nsMarksPageBody(_ source: String) -> String {
         .replacingOccurrences(
             of: "Search a parcel by PID, civic address, or postal community, read dated municipal tax-sale notices against live parcel geometry, switch on provincial reference layers, and slide",
             with: "Search a parcel by PID, civic address, or postal community. (Each parcel has its own eight-digit PID.) Read dated municipal tax-sale notices on the current parcel map, switch on provincial reference layers, and slide"
+        )
+        .replacingOccurrences(
+            of: "Enter an eight-digit PID, a civic address or a postal community",
+            with: "Enter a PID, a civic address or a postal community"
+        )
+        .replacingOccurrences(
+            of: ##"href="#map-tools">Features</a>"##,
+            with: ##"href="#map-tools">What the map does</a>"##
         )
         .replacingOccurrences(
             of: "Two short addresses open the same research map with one job in front.",
@@ -1820,13 +1859,11 @@ private func homeMain(workedTenderPath: String) -> Node<HTML.BodyContext> {
             <li>\(svgCheck)Systems Cleanup &amp; Automation — repair and connect what you already use</li>
             <li>\(svgCheck)Practical Tools &amp; Knowledge Systems — software no bigger than the job</li>
           </ul>
-          <div class="home-services-actions">
-            <div class="band-actions band-actions-row">
-              <a class="btn btn-gold" href="/services">See services</a>
-              <a class="row-link" href="\(workedTenderPath)">See a worked tender \(svgArrow)</a>
-              <a class="row-link" href="mailto:hello@kinnokilabs.com">\(svgMail)hello@kinnokilabs.com</a>
-            </div>
+          <div class="band-actions home-services-actions">
+            <a class="btn btn-gold" href="/services">See services</a>
+            <a class="row-link" href="\(workedTenderPath)">See a worked tender \(svgArrow)</a>
             <p class="band-note">I worked in bid rooms on estimates and tender paperwork.</p>
+            <a class="row-link" href="mailto:hello@kinnokilabs.com">\(svgMail)hello@kinnokilabs.com</a>
           </div>
         </div>
       </section>
@@ -1847,6 +1884,7 @@ private func homeMain(workedTenderPath: String) -> Node<HTML.BodyContext> {
               <li>\(svgCheck)<p><strong>Smart Rewind.</strong> <span>Rewinds a little after a short pause, more after hours.</span></p></li>
             </ul>
             \(platformList(AppPlatform.echo))
+            <p class="flagship-price">\(echoPriceTerms)</p>
             <div class="flagship-actions">
               <a class="btn btn-gold" href="/apps/echo">Meet Echo</a>
               <a class="link-quiet" href="https://apps.apple.com/ca/app/audiobook-study-player-echo/id6779836394">Get Echo on the App Store</a>
@@ -1902,7 +1940,7 @@ private func homeMain(workedTenderPath: String) -> Node<HTML.BodyContext> {
 
       <section class="closing reveal">
         <p class="eyebrow">The studio</p>
-        <p class="closing-quote">Built in Cape Breton, Nova Scotia. <span>I worked in bid rooms and made forestry field maps. Several of the apps started on a rural mail route.</span></p>
+        <p class="closing-quote">Built in Cape Breton, Nova Scotia. <span>I made forestry field maps. Several of the apps started on a rural mail route.</span></p>
         <a class="btn btn-outline" href="/about">About the studio \(svgArrow)</a>
       </section>
     </main>
@@ -2310,7 +2348,7 @@ private func supportMain() -> Node<HTML.BodyContext> {
       </header>
       <div class="row-list support-list">
         <a class="support-row" href="/echo-help"><img class="app-icon support-row-icon" src="/images/apps/echo.png" alt="" width="36" height="36"><span class="support-row-text"><span>Echo</span><span class="support-row-sub"><span class="status-chip">App Store — 1.0</span> FAQ and contact</span></span>\(svgRowChevron)</a>
-        <a class="support-row" href="/macromark-help"><img class="app-icon support-row-icon" src="/images/apps/macromark.png" alt="" width="36" height="36"><span class="support-row-text"><span>MacroMark</span><span class="support-row-sub"><span class="status-chip">App Store — 1.0</span> Email or GitHub issues</span></span>\(svgRowChevron)</a>
+        <a class="support-row" href="/macromark-help"><img class="app-icon support-row-icon" src="/images/apps/macromark.png" alt="" width="36" height="36"><span class="support-row-text"><span>MacroMark</span><span class="support-row-sub"><span class="status-chip">App Store — 1.0</span> Email, or report a bug on GitHub</span></span>\(svgRowChevron)</a>
         <div class="support-row support-row-group">
           <img class="app-icon support-row-icon" src="/images/apps/nsmarksthespot.svg" alt="" width="36" height="36">
           <div class="support-row-text">
@@ -2319,7 +2357,7 @@ private func supportMain() -> Node<HTML.BodyContext> {
           </div>
           \(svgRowChevron)
         </div>
-        <a class="support-row" href="/visualtimer-help"><img class="app-icon support-row-icon" src="/images/apps/turntimer.png" alt="" width="36" height="36"><span class="support-row-text"><span>Turn Timer</span><span class="support-row-sub"><span class="status-chip">App Store — 1.0</span> Email or GitHub issues</span></span>\(svgRowChevron)</a>
+        <a class="support-row" href="/visualtimer-help"><img class="app-icon support-row-icon" src="/images/apps/turntimer.png" alt="" width="36" height="36"><span class="support-row-text"><span>Turn Timer</span><span class="support-row-sub"><span class="status-chip">App Store — 1.0</span> Email, or report a bug on GitHub</span></span>\(svgRowChevron)</a>
         <a class="support-row" href="mailto:hello@kinnokilabs.com"><span class="support-row-glyph" aria-hidden="true">\(svgMail)</span><span class="support-row-text"><span>Email me</span><span class="support-row-sub">hello@kinnokilabs.com · business inquiries, ideas, or feedback</span></span>\(svgRowChevron)</a>
       </div>
     </main>
@@ -2484,7 +2522,7 @@ private func echoDetailMain() -> Node<HTML.BodyContext> {
                 </div>
                 """),
                 platforms: .raw(platformList(AppPlatform.echo)),
-                price: "Free, with an optional one-time unlock. No subscription."
+                price: echoPriceTerms
             )
         ),
         echoDetails()
@@ -2505,7 +2543,7 @@ private func echoDetails() -> Node<HTML.BodyContext> {
           </figure>
           <figure class="screen-figure">
             <div class="screen-frame"><img src="/images/screenshots/echo/merchant-reader.webp" width="1206" height="2622" loading="lazy" decoding="async" alt="Echo reader showing the modern-English Merchant of Venice Novel, with the paused audiobook and its square Venice-arches cover"></div>
-            <figcaption class="screen-caption"><strong>Read in modern English.</strong> The Novel's text, with audiobook controls close at hand.</figcaption>
+            <figcaption class="screen-caption"><strong>Read in modern English.</strong> The book's text, with audiobook controls close at hand.</figcaption>
           </figure>
         </div>
         <p class="screens-hint">Swipe or use the arrow keys for all three screens.</p>
@@ -2535,9 +2573,9 @@ private func echoDetails() -> Node<HTML.BodyContext> {
           <h2 class="section-title">Sync gets you to the page. Echo gets it into your head.</h2>
         </div>
         <ol class="ladder">
-          <li class="ladder-row ladder-row-muted"><span class="ladder-num">01</span><p><strong>Chapter sync — table stakes.</strong> <span>Match your audiobook to your ebook chapter by chapter. A growing crowd of apps does this; Echo does too.</span></p></li>
-          <li class="ladder-row"><span class="ladder-num">02</span><p><strong>Word-perfect read-along.</strong> <span>Echo highlights each word as the narrator speaks it. WhisperKit and CoreML work out the timing on your device.</span></p></li>
-          <li class="ladder-row ladder-row-gold"><span class="ladder-num">03</span><p><strong>Turn it into memory.</strong> <span>One tap makes a flashcard with the passage’s audio attached. Echo uses FSRS-4.5 to schedule reviews on iPhone, Apple Watch, and Mac.</span></p></li>
+          <li class="ladder-row ladder-row-muted"><span class="ladder-num">01</span><p><strong>Chapter sync — the basics.</strong> <span>Match your audiobook to your ebook chapter by chapter. A growing crowd of apps does this; Echo does too.</span></p></li>
+          <li class="ladder-row"><span class="ladder-num">02</span><p><strong>Word-perfect read-along.</strong> <span>Echo highlights each word as the narrator speaks it. The timing is worked out on your device (with WhisperKit and Core ML).</span></p></li>
+          <li class="ladder-row ladder-row-gold"><span class="ladder-num">03</span><p><strong>Turn it into memory.</strong> <span>Flashcards keep the passage's audio, and Echo schedules reviews with FSRS-4.5, a spaced-repetition method, on iPhone, Apple Watch, and Mac.</span></p></li>
         </ol>
       </section>
 
@@ -2552,13 +2590,13 @@ private func echoDetails() -> Node<HTML.BodyContext> {
           <div class="feature-card"><h3>Smart Rewind</h3><p>Hit play and Echo has already rewound — a little after a short pause, more after hours.</p></div>
           <div class="feature-card"><h3>Chapter Looping</h3><p>Repeat one chapter until you own it — the feature Echo was born for. Or loop the exact passage between two bookmarks.</p></div>
           <div class="feature-card"><h3>Pitch-Corrected Speed</h3><p>Narrators sound human at 1.25× — zero pitch distortion, and every book remembers its own speed.</p></div>
-          <div class="feature-card"><h3>A Watch Remote You Design</h3><p>Up to 25 buttons across 5 pages, Digital Crown scrubbing, plus a Pomodoro focus timer on your wrist.</p></div>
+          <div class="feature-card"><h3>An Apple Watch Remote You Design</h3><p>Up to 25 buttons across 5 pages, Digital Crown scrubbing, plus a Pomodoro focus timer on your wrist.</p></div>
           <div class="feature-card"><h3>On-Device AI Narration</h3><p>Natural narration for text-only EPUBs, generated entirely on your device — no cloud, no API calls. Books never recorded can still be heard.</p></div>
           <div class="feature-card"><h3>Dyslexia-Friendly by Design</h3><p>Lexend and OpenDyslexic built in, Dynamic Type, VoiceOver labels. Designed for interrupted, neurodivergent attention first.</p></div>
         </div>
         <p class="feature-group-label">For studying</p>
         <div class="feature-grid feature-grid-pair">
-          <div class="feature-card"><h3>Mark Now, Card Later</h3><p>One tap marks a passage without stopping the narration; the Card Inbox turns marks into flashcards when you have the bandwidth.</p></div>
+          <div class="feature-card"><h3>Mark Now, Card Later</h3><p>One tap marks a passage without stopping the narration; the Card Inbox turns marks into flashcards when you have time.</p></div>
           <div class="feature-card"><h3>Voice &amp; Photo Bookmarks</h3><p>Hold a button and speak your thought, or attach a photo of where you are — memos play back inline when the narration returns there.</p></div>
           <div class="feature-card"><h3>Second-Brain Export</h3><p>One tap exports a book's bookmarks, notes, memos, photos, and flashcards as clean Markdown — straight into Obsidian, Logseq, or Notion.</p></div>
           <div class="feature-card"><h3>Insights That Are Real</h3><p>Listening time, streaks, chapter coverage, retention curves — honest numbers from your actual listening, never from a server.</p></div>
@@ -2569,7 +2607,7 @@ private func echoDetails() -> Node<HTML.BodyContext> {
         <div class="principles-grid">
           <div class="principle-card"><h3>Radically private</h3><p>Core playback and reading need no Echo account. Optional connected services have separate data handling. <a href="/echo-privacy/">Read the Echo privacy policy.</a></p></div>
           <div class="principle-card"><h3>No locked files</h3><p>Built around DRM-free files you own and can see.</p></div>
-          <div class="principle-card"><h3>Echo Pro, once</h3><p>Optional power features as a one-time unlock. No subscription.</p></div>
+          <div class="principle-card"><h3>Echo Pro, once</h3><p>Optional power features as a one-time unlock.</p></div>
         </div>
       </section>
 
