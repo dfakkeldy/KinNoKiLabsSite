@@ -23,6 +23,7 @@ function fail(message) {
 
 function run(command, args, cwd) {
   const result = spawnSync(command, args, { cwd, encoding: 'utf8' });
+  if (result.error) fail(`${command}: ${result.error.message}`);
   if (result.status !== 0) {
     fail([
       `${command} ${args.join(' ')} failed in ${cwd}`,

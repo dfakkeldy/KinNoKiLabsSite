@@ -28,7 +28,7 @@ enum TenderLifecycle: String {
         switch self {
         case .current: return "Current"
         case .closingSoon: return "Closing soon"
-        case .closedDemo: return "Closed — retained as a demonstration"
+        case .closedDemo: return "Closed — kept as a worked example"
         case .withdrawn: return "Withdrawn"
         case .superseded: return "Superseded"
         case .sourceUnavailable: return "Source unavailable"
@@ -66,6 +66,31 @@ struct TenderRecord {
     let noticeURL: URL
     let documentsURL: URL
     let featuredPack: Bool
+
+    var pageTitle: String {
+        let words = item.title.split(whereSeparator: \.isWhitespace)
+        var shortTitle = ""
+        for word in words {
+            let next = shortTitle.isEmpty ? String(word) : "\(shortTitle) \(word)"
+            if next.count > 56 && !shortTitle.isEmpty {
+                return "\(tenderID) \(shortTitle)…"
+            }
+            shortTitle = next
+        }
+        return "\(tenderID) \(shortTitle)"
+    }
+
+    /// Reuse the first question from the brief, when it is a plain-text list entry.
+    var reviewQuestion: String? {
+        let html = item.body.html
+        guard let heading = html.range(of: "<h2>Questions to verify</h2>"),
+              html[heading.upperBound...].hasPrefix("<ul><li>") else { return nil }
+        let questionAndRest = html[heading.upperBound...].dropFirst("<ul><li>".count)
+        guard let end = questionAndRest.firstIndex(of: "<"),
+              questionAndRest[end...].hasPrefix("</li>") else { return nil }
+        let question = String(questionAndRest[..<end])
+        return question.hasSuffix("?") && !question.contains("&") ? question : nil
+    }
 
     enum ValidationError: LocalizedError {
         case missingField(String)
@@ -256,12 +281,20 @@ private let tenderRequestHref =
     + "Contact%20name%20and%20preferred%20reply%3A%0A"
     + "Why%20this%20may%20fit%3A%0A"
 
+private let tenderDiagnosticHref = "mailto:hello@kinnokilabs.com?subject=Tender-to-Bid%20Diagnostic"
+
 private func disclaimerNode() -> Node<HTML.BodyContext> {
     .p(.class("tender-disclaimer"), .text(tenderDisclaimer))
 }
 
 private func factGrid(for record: TenderRecord) -> Node<HTML.BodyContext> {
-    .dl(
+    let checkedDay = NSRegularExpression.escapedPattern(for: formattedDate(record.checkedAt))
+    let addendaStatus = displayFact(record.addendaStatus).replacingOccurrences(
+        of: " on \(checkedDay)\\b",
+        with: "",
+        options: .regularExpression
+    )
+    return .dl(
         .class("tender-fact-grid"),
         .div(.dt(.text("Tender ID")), .dd(.text(record.tenderID))),
         .div(.dt(.text("Issuer")), .dd(.text(record.issuer))),
@@ -272,8 +305,8 @@ private func factGrid(for record: TenderRecord) -> Node<HTML.BodyContext> {
             .div(.dt(.text("Delivery region")), .dd(.text(record.deliveryRegion)))),
         .div(.dt(.text("Published")), .dd(timeNode(record.publishedAt, formattedDateTime(record.publishedAt)))),
         .div(.dt(.text("Closing")), .dd(timeNode(record.closingAt, formattedDateTime(record.closingAt)))),
-        .div(.class("tender-fact-long"), .dt(.text("Document access")), .dd(.text(displayFact(record.documentAccess)))),
-        .div(.class("tender-fact-long"), .dt(.text("Addenda status")), .dd(.text(displayFact(record.addendaStatus))))
+        .div(.dt(.text("Document access")), .dd(.text(displayFact(record.documentAccess)))),
+        .div(.dt(.text("Addenda status")), .dd(.text(addendaStatus)))
     )
 }
 
@@ -328,6 +361,8 @@ func tenderShowcaseMain(records: [TenderRecord]) -> Node<HTML.BodyContext> {
     let archived = records.filter { !$0.lifecycle.belongsInCurrentSelection }
 
     return .main(
+        .id("main"),
+        .attribute(named: "tabindex", value: "-1"),
         .class("tender-main"),
         // 1. Hero
         .section(
@@ -336,14 +371,14 @@ func tenderShowcaseMain(records: [TenderRecord]) -> Node<HTML.BodyContext> {
             .h1(.text("Tender Starter Showcase")),
             .p(
                 .class("tender-intro"),
-                .text("Each example takes a real Nova Scotia public tender and turns it into a source-linked starting brief, with the questions to verify first.")
+                .text("I turn real Nova Scotia public tenders into starting briefs. Each brief links to the official notice and shows what I would check first.")
             ),
-            // The offer sits under the four examples (well below the fold
+            // The offer sits under the worked examples (well below the fold
             // on a phone), so the hero points straight to it.
             .a(
                 .class("back-link back-link-next tender-hero-jump"),
                 .href("#preview"),
-                .text("Send your own tender for a free preview"),
+                .text("Send your own tender for a free custom preview"),
                 iconArrowDown()
             )
         ),
@@ -353,7 +388,7 @@ func tenderShowcaseMain(records: [TenderRecord]) -> Node<HTML.BodyContext> {
             .section(
                 .class("tender-current reveal"),
                 .h2(.text("Current examples")),
-                .p(.class("tender-source-note"), .text("Each entry exposes its lifecycle state and the date it was last checked. Recheck the official source before acting.")),
+                .p(.class("tender-source-note"), .text("I show when I last checked each tender and what its status was. Recheck the official source before acting.")),
                 .div(
                     .class("tender-current-grid"),
                     .forEach(current) { card in
@@ -389,17 +424,17 @@ func tenderShowcaseMain(records: [TenderRecord]) -> Node<HTML.BodyContext> {
             .h2(.text("Worked examples")),
             .if(
                 current.isEmpty && !archived.isEmpty,
-                .p(.class("tender-source-note"), .text("These are closed worked examples, kept up to show the workflow."))
+                .p(.class("tender-source-note"), .text("I keep these closed worked examples so you can see how I review a tender."))
             ),
             .if(
                 archived.isEmpty,
-                .p(.class("tender-empty"), .text("No worked examples yet. When a current example closes or is withdrawn, it will be kept here as a demonstration.")),
+                .p(.class("tender-empty"), .text("I’ll keep a worked example here when a current tender closes or is withdrawn.")),
                 else: .div(
                     .class("tender-archive-grid"),
                     .forEach(archived) { card in
                         // No per-card state pill: the note above says every
                         // worked example is closed. The kicker leads with the
-                        // category so the four scan by type (the post-card
+                        // category so the examples scan by type (the post-card
                         // kicker pattern), then the issuer, then the cue.
                         .a(
                             .class("tender-card tender-card-archive"),
@@ -428,28 +463,46 @@ func tenderShowcaseMain(records: [TenderRecord]) -> Node<HTML.BodyContext> {
             .section(
                 .class("tender-preview reveal"),
                 .id("preview"),
-                .h2(.text("Free custom tender preview")),
-                .p(.class("tender-offer-lead"), .text("Send a public tender URL or ID, your company or work type, contact details, and a short fit explanation. You will receive a free one-page starting brief showing the same source-linked review workflow — no account, no upload, no obligation.")),
-                .p(.class("tender-source-note"), .text("I take a limited number of requests each month. For a deeper fit analysis, the paid Tender-to-Bid Diagnostic expands the starting brief into a compliance check, question map, and document checklist for one specific opportunity.")),
+                .h2(.text("Free custom preview")),
+                .p(.class("tender-offer-lead"), .text("I’ll send you a free one-page starting brief without an account, an upload, or any obligation. Email me the details below.")),
+                .ul(
+                    .class("tender-preview-list"),
+                    .attribute(named: "role", value: "list"),
+                    .li(.text("Public tender URL or ID")),
+                    .li(.text("Your company or type of work")),
+                    .li(.text("Your name and how you'd like a reply")),
+                    .li(.text("Why the tender might fit"))
+                ),
+                .p(.class("tender-source-note"), .text("I take a limited number of requests each month.")),
                 .a(
                     .class("btn btn-gold tender-request"),
                     .href(tenderRequestHref),
                     .text("Request a free custom preview")
                 )
             ),
-            // Featured demonstration
+            .p(
+                .class("tender-diagnostic"),
+                .text("For a more detailed review, I offer a paid Tender-to-Bid Diagnostic. I check the compliance requirements, list the questions to ask, and make a document checklist for one tender. "),
+                .a(
+                    .class("link-quiet"),
+                    .href(tenderDiagnosticHref),
+                    .text("Ask about the Diagnostic →")
+                )
+            ),
+            // Self-serve pack
             .section(
                 .class("tender-feature reveal"),
-                .h2(.text("Demonstration pack")),
-                // The list names the three files, so the lead does not.
-                .p(.class("tender-offer-lead"), .text("Download the original KinNoKi Tender Starter pack: three files for running the same source-linked review yourself.")),
+                .id("pack"),
+                .h2(.text("Tender Starter pack")),
+                .p(.class("tender-offer-lead"), .text("Run your own review with these three files.")),
                 .ul(
                     .class("tender-pack-list"),
+                    .attribute(named: "role", value: "list"),
                     .li(.text("tender-starter-guide.pdf — tagged, accessible PDF")),
                     .li(.text("tender-review-workbook.xlsx — eight review-tracking sheets")),
-                    .li(.text("official-sources.txt — plain-text index of authoritative sources"))
+                    .li(.text("official-sources.txt — a plain list of the official sources"))
                 ),
-                .p(.class("tender-source-note"), .text("Original summaries and templates only; no official tender documents are redistributed.")),
+                .p(.class("tender-source-note"), .text("The pack holds my own summaries and templates. It includes no official tender documents.")),
                 .a(
                     .class("btn btn-outline tender-download"),
                     .href("/tenders/tender-starter-example.zip"),
@@ -467,7 +520,7 @@ func tenderShowcaseMain(records: [TenderRecord]) -> Node<HTML.BodyContext> {
 /// Source titles join parts with a spaced ASCII hyphen (" - "); the page
 /// sets it as the site's spaced en dash, with a no-break space before it so
 /// a wrapped line never starts with a bare dash. Display only: the
-/// frontmatter title, the page <title> and the pack keep the source text.
+/// frontmatter title and the pack keep the source text.
 func displayTenderTitle(_ title: String) -> String {
     title.replacingOccurrences(of: " - ", with: "\u{00A0}\u{2013} ")
 }
@@ -477,11 +530,16 @@ private let longTenderTitleLength = 70
 
 func tenderDetailMain(record: TenderRecord) -> Node<HTML.BodyContext> {
     .main(
+        .id("main"),
+        .attribute(named: "tabindex", value: "-1"),
         .class(record.item.title.count > longTenderTitleLength ? "tender-detail tender-detail-long-title" : "tender-detail"),
         // The parent is named one way, top and bottom: "All worked examples".
         .a(.class("back-link"), .href("/tenders/"), iconArrowBack(), .text("All worked examples")),
         .p(.class("eyebrow"), .text("Tender Starter Showcase")),
         .h1(.text(displayTenderTitle(record.item.title))),
+        .unwrap(record.reviewQuestion) {
+            .p(.class("tender-review-question"), .strong(.text("First question to verify")), .text(" \($0)"))
+        },
         .div(
             .class("tender-state"),
             .span(.class("tender-state-label"), .text(record.lifecycle.label)),
@@ -489,7 +547,8 @@ func tenderDetailMain(record: TenderRecord) -> Node<HTML.BodyContext> {
                 .class("tender-checked"),
                 .text("Facts checked "),
                 timeNode(record.checkedAt, formattedDate(record.checkedAt))
-            )
+            ),
+            .span(.class("tender-addenda-note"), .text("Addenda posted after this date are not reflected."))
         ),
         // Source facts (from frontmatter). The official links and the
         // "verify at source" disclaimer close the card: the advice sits
@@ -503,16 +562,20 @@ func tenderDetailMain(record: TenderRecord) -> Node<HTML.BodyContext> {
         ),
         // Editorial analysis (from Markdown body — the five H2 sections)
         .div(.class("tender-analysis prose"), record.item.body.node),
-        // Closing step: one action (the free preview this brief
-        // demonstrates; the official notice is already in the facts card)
-        // and the way back to the other examples.
+        // The free preview is the primary action. A quiet link offers
+        // the paid Diagnostic before the way back to the other examples.
         .section(
             .class("tender-next"),
             .h2(.text("Next step")),
-            .p(.text("Want a brief like this for an open tender? Send its public URL or ID for a free one-page preview.")),
+            .p(.text("Want a brief like this for an open tender? Email me its public URL or ID.")),
             .div(
                 .class("tender-actions"),
                 .a(.class("btn btn-gold tender-request"), .href(tenderRequestHref), .text("Request a free custom preview"))
+            ),
+            .p(
+                .class("tender-diagnostic"),
+                .text("Prefer a detailed paid review of one tender? "),
+                .a(.class("link-quiet"), .href(tenderDiagnosticHref), .text("Ask about the Diagnostic →"))
             ),
             .a(.class("back-link"), .href("/tenders/"), iconArrowBack(), .text("All worked examples"))
         )

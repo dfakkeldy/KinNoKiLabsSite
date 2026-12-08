@@ -3,7 +3,7 @@ import Plot
 /// A small collection with each work's current availability inside the shared shell.
 func shakespeareCollectionMain() -> Node<HTML.BodyContext> {
     .raw(#"""
-    <main class="shakespeare-main" aria-labelledby="shakespeare-title">
+    <main id="main" tabindex="-1" class="shakespeare-main" aria-labelledby="shakespeare-title">
       <header class="shakespeare-collection-header">
         <p class="eyebrow">A KinNoKi&nbsp;Labs collection</p>
         <h1 id="shakespeare-title">Shakespeare</h1>
@@ -39,7 +39,7 @@ func shakespeareCollectionMain() -> Node<HTML.BodyContext> {
 /// The Merchant playbill gathers the public film, album and released editions.
 func shakespeareMerchantMain() -> Node<HTML.BodyContext> {
     .raw(#"""
-    <main class="shakespeare-main" aria-labelledby="shakespeare-title">
+    <main id="main" tabindex="-1" class="shakespeare-main" aria-labelledby="shakespeare-title">
       <a class="shakespeare-back-link" href="/shakespeare/"><span aria-hidden="true">←</span> Shakespeare collection</a>
       <header class="shakespeare-hero">
         <div class="shakespeare-hero-copy">
@@ -168,7 +168,7 @@ func shakespeareMerchantMain() -> Node<HTML.BodyContext> {
 /// No Midsummer media or project-source URLs are published before their release.
 func shakespeareMidsummerMain() -> Node<HTML.BodyContext> {
     .raw(#"""
-    <main class="shakespeare-main" aria-labelledby="shakespeare-title">
+    <main id="main" tabindex="-1" class="shakespeare-main" aria-labelledby="shakespeare-title">
       <a class="shakespeare-back-link" href="/shakespeare/"><span aria-hidden="true">←</span> Shakespeare collection</a>
       <header class="shakespeare-collection-header">
         <p class="eyebrow">Shakespeare&nbsp;· A&nbsp;KinNoKi&nbsp;Labs&nbsp;collection</p>
