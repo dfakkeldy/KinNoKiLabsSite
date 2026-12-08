@@ -33,6 +33,7 @@ function run(command, args, cwd, extraEnv) {
     encoding: 'utf8',
     env: extraEnv ? { ...process.env, ...extraEnv } : process.env,
   });
+  if (result.error) fail(`${command}: ${result.error.message}`);
   if (result.status !== 0) {
     fail([
       `${command} ${args.join(' ')} failed in ${cwd}`,

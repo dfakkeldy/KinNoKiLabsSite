@@ -7,7 +7,7 @@ MacroMark and Turn Timer do not send your notes, templates or recordings to KinN
 **Which policy applies:**
 
 - **MacroMark, Turn Timer and this website:** this page. The app descriptions below do not describe Echo or the native NS Marks The Spot app.
-- **Echo:** the [Echo Privacy Policy](/echo-privacy/) covers local processing, optional network features, community alignment lookup with public uploads deferred for 1.0, permissions, exports and support handling.
+- **Echo:** Echo has its own policy. The [Echo Privacy Policy](/echo-privacy/) covers local processing, optional network features, community alignment lookup with public uploads deferred for 1.0, permissions, exports and support handling.
 - **NS Marks The Spot (native iPhone and iPad app):** its own [privacy policy](/nsmarksthespot-privacy/) governs that app.
 
 ## MacroMark and Turn Timer
@@ -42,9 +42,8 @@ kinnokilabs.com is a static site with no accounts, no analytics, and no advertis
 - **[Address and driveway map](/poker)** Its address search, driveway traces, and offline pack stay in that browser only; no resident names. Aerial imagery is not stored offline. Clearing this site’s data removes it.
 
 ## Questions
-Email any questions or concerns about this Privacy Policy to the address below.
 
 <div class="row-list prose-contact"><a class="support-row" href="mailto:hello@kinnokilabs.com?subject=Site%20privacy"><span class="support-row-glyph" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg></span><span class="support-row-text"><span>Privacy questions or requests</span><span class="support-row-sub">hello@kinnokilabs.com</span></span><svg class="row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a></div>
 
 ---
-[NS Marks The Spot privacy](/nsmarksthespot-privacy/) | [Echo privacy](/echo-privacy/) | [All app support](/support)
+[All app support](/support)

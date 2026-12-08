@@ -26,23 +26,22 @@ This is a Request for Proposal (Construction) for street recapitalization, inter
 
 ## Who might examine this opportunity
 
-Contractors with capacity for municipal road and sidewalk construction work, including traffic management, paving, concrete, and related civil trades. The opportunity may also interest engineering firms supporting bid preparation or estimating.
+Contractors who can take on municipal road and sidewalk work, including traffic management, paving, concrete and related civil trades. Engineering firms that help with bids or estimates may also want a look.
 
 ## Questions to verify
 
-- What are the specific locations and scope quantities in the official documents?
+- Which locations do the official documents list, and how much work is at each?
 - Is there a pre-bid meeting or site visit, and is attendance mandatory?
 - What bonding, insurance, and prequalification requirements are stated?
 - What is the evaluation method (price-only, or combined technical and price)?
-- Have any addenda been posted since the initial notice?
 
 ## Suggested first review steps
 
-1. Open the official notice and confirm the current closing time and timezone.
+1. Open the official notice and confirm the current closing time and time zone.
 2. Download and read the complete document set, including any addenda.
-3. Confirm bonding, insurance, and safety requirements before investing in estimating.
+3. Confirm bonding, insurance, and safety requirements before you spend time on an estimate.
 4. Check for addenda immediately before the closing date.
 
 ## KinNoKi analysis
 
-This example demonstrates the source-linked review workflow for a construction tender. The starting brief separates verified public facts (issuer, dates, solicitation type) from questions that require reading the full document set. The compliance matrix in the demonstration pack can track each stated requirement against your planned response. The key value is catching scope or qualification gaps early rather than discovering them at bid opening.
+The Compliance Matrix sheet in the [Tender Starter pack](/tenders/#pack) can track each stated requirement against your planned response. The point is to find gaps in scope or qualifications early, not at bid opening.
