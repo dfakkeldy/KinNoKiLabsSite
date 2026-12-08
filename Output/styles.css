@@ -193,6 +193,11 @@ a { color: inherit; }
 .btn-gold:hover { transform: translateY(-1px); background: linear-gradient(180deg, #e8cf92 0%, #d4b36f 100%); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
 .btn-gold:active { transform: scale(0.97); }
 
+/* Gray: a neutral secondary action (the /games reset buttons). */
+.btn-gray { background: var(--fill); color: var(--text); }
+.btn-gray:hover { transform: translateY(-1px); }
+.btn-gray:active { transform: scale(0.97); }
+
 
 /* Outline: a quiet secondary action that still reads as a button. */
 .btn-outline {
@@ -218,6 +223,8 @@ a { color: inherit; }
   box-shadow: 0 1px 2px rgba(60, 45, 15, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 [data-theme="light"] .btn-gold:hover { box-shadow: 0 2px 8px rgba(60, 45, 15, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+[data-theme="light"] .btn-gray { background: var(--surface); border-color: var(--separator); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+[data-theme="light"] .btn-gray:hover { border-color: color-mix(in srgb, var(--gold-500) 45%, var(--separator)); }
 /* The active-page tick under the nav uses the AA gold text tone on a pale
    page; the pale gradient would vanish there. */
 [data-theme="light"] .nav-links a[aria-current="page"]::after { background: var(--gold-text); }
