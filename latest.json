@@ -1,50 +1,50 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-11T00:07:30.685250+00:00",
+  "checked_at": "2026-12-11T15:00:17.303160+00:00",
   "status": "error",
   "error": "The latest update could not verify current inputs. The estimate and watch are temporarily unavailable.",
   "current": {
-    "date": "2026-12-04",
-    "source_url": "https://nserbt.ca/sites/default/files/documents/gas/gasprice.pdf?1796357701",
-    "gasoline_setting_date": "2026-12-04",
+    "date": "2026-12-11",
+    "source_url": "https://nserbt.ca/sites/default/files/documents/gas/gasprice.pdf?1796962518",
+    "gasoline_setting_date": "2026-12-11",
     "zones": [
       {
         "zone": 1,
-        "minimum": "154.0",
-        "maximum": "157.0"
+        "minimum": "151.7",
+        "maximum": "154.7"
       },
       {
         "zone": 2,
-        "minimum": "154.6",
-        "maximum": "157.5"
+        "minimum": "152.3",
+        "maximum": "155.2"
       },
       {
         "zone": 3,
-        "minimum": "155.0",
-        "maximum": "158.0"
+        "minimum": "152.7",
+        "maximum": "155.7"
       },
       {
         "zone": 4,
-        "minimum": "155.1",
-        "maximum": "158.1"
+        "minimum": "152.8",
+        "maximum": "155.8"
       },
       {
         "zone": 5,
-        "minimum": "155.1",
-        "maximum": "158.1"
+        "minimum": "152.8",
+        "maximum": "155.8"
       },
       {
         "zone": 6,
-        "minimum": "155.9",
-        "maximum": "158.9"
+        "minimum": "153.6",
+        "maximum": "156.6"
       }
     ],
-    "benchmark": "91.31",
-    "forward": "-0.80",
-    "clean_fuel": "9.94",
-    "credit_card": "0.6"
+    "benchmark": "90.08",
+    "forward": "-1.60",
+    "clean_fuel": "10.05",
+    "credit_card": "0.5"
   },
-  "target_date": "2026-12-11",
+  "target_date": "2026-12-18",
   "estimate": null,
   "watch": null,
   "performance": {
@@ -171,7 +171,7 @@
       ],
       "status": "scored",
       "effective_at": "2026-10-16T03:01:00+00:00",
-      "observed_at": "2026-12-07T15:15:33.730282+00:00",
+      "observed_at": "2026-12-11T15:00:16.405685+00:00",
       "input_fingerprint": "1f293aba9d6fd421f5846e0a77924b3ddbdec777b88c855b0420e62f6eb25798",
       "zones": [
         {
@@ -270,7 +270,7 @@
       ],
       "status": "scored",
       "effective_at": "2026-10-16T03:01:00+00:00",
-      "observed_at": "2026-12-07T15:15:33.730282+00:00",
+      "observed_at": "2026-12-11T15:00:16.405685+00:00",
       "input_fingerprint": "9b5af1ba8e125c6cb1b024602098e60254c329bcfdc712e36a75e479b3721ffc",
       "zones": [
         {
@@ -369,7 +369,7 @@
       ],
       "status": "scored",
       "effective_at": "2026-10-23T03:01:00+00:00",
-      "observed_at": "2026-12-07T15:15:33.730282+00:00",
+      "observed_at": "2026-12-11T15:00:16.405685+00:00",
       "input_fingerprint": "9420acf7b246057e5ef854916e71511669736bdd2810f505fb9d3e7172dac5e2",
       "zones": [
         {
@@ -468,7 +468,7 @@
       ],
       "status": "scored",
       "effective_at": "2026-10-23T03:01:00+00:00",
-      "observed_at": "2026-12-07T15:15:33.730282+00:00",
+      "observed_at": "2026-12-11T15:00:16.405685+00:00",
       "input_fingerprint": "b26dad91ce43a4c276e1324f6db0420b8b31ebf3b40f39a7a7e67483c02acfcb",
       "zones": [
         {
@@ -567,7 +567,7 @@
       ],
       "status": "scored",
       "effective_at": "2026-10-30T03:01:00+00:00",
-      "observed_at": "2026-12-07T15:15:33.730282+00:00",
+      "observed_at": "2026-12-11T15:00:16.405685+00:00",
       "input_fingerprint": "7c96824dfb7c87c8b7c101ec325f806d76fb43b3cfe388064e610da3dce22454",
       "zones": [
         {
@@ -666,7 +666,7 @@
       ],
       "status": "scored",
       "effective_at": "2026-10-30T03:01:00+00:00",
-      "observed_at": "2026-12-07T15:15:33.730282+00:00",
+      "observed_at": "2026-12-11T15:00:16.405685+00:00",
       "input_fingerprint": "217c9d390a5bbd4e9c9dcbcc62fc76633bd3d325fc388bc47c6a2b3009d33dbf",
       "zones": [
         {
@@ -765,7 +765,7 @@
       ],
       "status": "scored",
       "effective_at": "2026-11-06T04:01:00+00:00",
-      "observed_at": "2026-12-07T15:15:33.730282+00:00",
+      "observed_at": "2026-12-11T15:00:16.405685+00:00",
       "input_fingerprint": "024bfb9799abd9393b48fc70d3034e7202a0823be802b51b223453df14bc8ad6",
       "zones": [
         {
@@ -864,7 +864,7 @@
       ],
       "status": "scored",
       "effective_at": "2026-11-06T04:01:00+00:00",
-      "observed_at": "2026-12-07T15:15:33.730282+00:00",
+      "observed_at": "2026-12-11T15:00:16.405685+00:00",
       "input_fingerprint": "a208bb54b1c9d1d2c3df5371b9d8dcdc2e7514114b334240a1135f80462f6e87",
       "zones": [
         {
@@ -963,7 +963,7 @@
       ],
       "status": "scored",
       "effective_at": "2026-11-13T04:01:00+00:00",
-      "observed_at": "2026-12-07T15:15:33.730282+00:00",
+      "observed_at": "2026-12-11T15:00:16.405685+00:00",
       "input_fingerprint": "551724cba6d31ed1d0173c1ab4e083c48ded48122093edeefcc1bb9dfe0736ff",
       "zones": [
         {
@@ -1062,7 +1062,7 @@
       ],
       "status": "scored",
       "effective_at": "2026-11-13T04:01:00+00:00",
-      "observed_at": "2026-12-07T15:15:33.730282+00:00",
+      "observed_at": "2026-12-11T15:00:16.405685+00:00",
       "input_fingerprint": "684142f6f2e1803362490ab1ef67eb3cd1f93a14c449058970cc03cbbdef221e",
       "zones": [
         {
@@ -1161,7 +1161,7 @@
       ],
       "status": "scored",
       "effective_at": "2026-11-20T04:01:00+00:00",
-      "observed_at": "2026-12-07T15:15:33.730282+00:00",
+      "observed_at": "2026-12-11T15:00:16.405685+00:00",
       "input_fingerprint": "222cef86db798909ec89d1a10eee9cd3192ac972ec87858bb44ae452c8654582",
       "zones": [
         {
@@ -1260,7 +1260,7 @@
       ],
       "status": "scored",
       "effective_at": "2026-11-20T04:01:00+00:00",
-      "observed_at": "2026-12-07T15:15:33.730282+00:00",
+      "observed_at": "2026-12-11T15:00:16.405685+00:00",
       "input_fingerprint": "1723c288e5126043ea5f3bd7edc9e3dcfa434658de27fc6917d6ed7a6bb0c486",
       "zones": [
         {
@@ -1359,7 +1359,7 @@
       ],
       "status": "scored",
       "effective_at": "2026-11-27T04:01:00+00:00",
-      "observed_at": "2026-12-07T15:15:33.730282+00:00",
+      "observed_at": "2026-12-11T15:00:16.405685+00:00",
       "input_fingerprint": "ef5f99d7aadc194874b12706bdc9eef9d20b1d4c0634ded297cb804146c168fa",
       "zones": [
         {
@@ -1458,7 +1458,7 @@
       ],
       "status": "scored",
       "effective_at": "2026-11-27T04:01:00+00:00",
-      "observed_at": "2026-12-07T15:15:33.730282+00:00",
+      "observed_at": "2026-12-11T15:00:16.405685+00:00",
       "input_fingerprint": "93d306ed9943856b421b0bd26f265190f5eda82ec3d9336b852712707013055b",
       "zones": [
         {
@@ -1557,7 +1557,7 @@
       ],
       "status": "scored",
       "effective_at": "2026-12-04T04:01:00+00:00",
-      "observed_at": "2026-12-07T15:15:33.730282+00:00",
+      "observed_at": "2026-12-11T15:00:16.405685+00:00",
       "input_fingerprint": "dc7239b2da47da6b1e5a0c389597b8820e8efd4b2deba5ccc3aa1d24ea0dbf9f",
       "zones": [
         {
@@ -1615,7 +1615,7 @@
           "maximum_error": "-4.1"
         }
       ],
-      "source_url": "https://nserbt.ca/sites/default/files/documents/gas/gasprice.pdf?1796357701"
+      "source_url": "https://nserbt.ca/sites/default/files/gasprice_371.pdf"
     },
     {
       "date": "2026-12-04",
@@ -1656,7 +1656,7 @@
       ],
       "status": "scored",
       "effective_at": "2026-12-04T04:01:00+00:00",
-      "observed_at": "2026-12-07T15:15:33.730282+00:00",
+      "observed_at": "2026-12-11T15:00:16.405685+00:00",
       "input_fingerprint": "14159999e1252100fb1f4a91ab95c392448d83fafa0ac16dc9e6830e3878c5ff",
       "zones": [
         {
@@ -1714,7 +1714,7 @@
           "maximum_error": "-4.3"
         }
       ],
-      "source_url": "https://nserbt.ca/sites/default/files/documents/gas/gasprice.pdf?1796357701"
+      "source_url": "https://nserbt.ca/sites/default/files/gasprice_371.pdf"
     },
     {
       "date": "2026-12-11",
@@ -1753,11 +1753,67 @@
           "maximum": "161.2"
         }
       ],
-      "status": "pending",
+      "status": "scored",
       "effective_at": "2026-12-11T04:01:00+00:00",
-      "observed_at": "2026-12-07T15:15:33.730282+00:00",
+      "observed_at": "2026-12-11T15:00:16.405685+00:00",
       "input_fingerprint": "ddb6eec332959efe0ab17cfc506f1f908fadf74bcac0ea294a1e8ff99a8b8a2d",
-      "reason": "Target price is not yet effective"
+      "zones": [
+        {
+          "zone": 1,
+          "predicted_minimum": "156.3",
+          "actual_minimum": "151.7",
+          "minimum_error": "4.6",
+          "predicted_maximum": "159.3",
+          "actual_maximum": "154.7",
+          "maximum_error": "4.6"
+        },
+        {
+          "zone": 2,
+          "predicted_minimum": "156.9",
+          "actual_minimum": "152.3",
+          "minimum_error": "4.6",
+          "predicted_maximum": "159.9",
+          "actual_maximum": "155.2",
+          "maximum_error": "4.7"
+        },
+        {
+          "zone": 3,
+          "predicted_minimum": "157.4",
+          "actual_minimum": "152.7",
+          "minimum_error": "4.7",
+          "predicted_maximum": "160.3",
+          "actual_maximum": "155.7",
+          "maximum_error": "4.6"
+        },
+        {
+          "zone": 4,
+          "predicted_minimum": "157.5",
+          "actual_minimum": "152.8",
+          "minimum_error": "4.7",
+          "predicted_maximum": "160.4",
+          "actual_maximum": "155.8",
+          "maximum_error": "4.6"
+        },
+        {
+          "zone": 5,
+          "predicted_minimum": "157.5",
+          "actual_minimum": "152.8",
+          "minimum_error": "4.7",
+          "predicted_maximum": "160.4",
+          "actual_maximum": "155.8",
+          "maximum_error": "4.6"
+        },
+        {
+          "zone": 6,
+          "predicted_minimum": "158.3",
+          "actual_minimum": "153.6",
+          "minimum_error": "4.7",
+          "predicted_maximum": "161.2",
+          "actual_maximum": "156.6",
+          "maximum_error": "4.6"
+        }
+      ],
+      "source_url": "https://nserbt.ca/sites/default/files/documents/gas/gasprice.pdf?1796962518"
     },
     {
       "date": "2026-12-11",
@@ -1796,16 +1852,72 @@
           "maximum": "158.6"
         }
       ],
-      "status": "pending",
+      "status": "scored",
       "effective_at": "2026-12-11T04:01:00+00:00",
-      "observed_at": "2026-12-07T15:15:33.730282+00:00",
+      "observed_at": "2026-12-11T15:00:16.405685+00:00",
       "input_fingerprint": "b79a47353d7181d577b211af79689ae68424ae5ecfb53934a594629757538feb",
-      "reason": "Target price is not yet effective"
+      "zones": [
+        {
+          "zone": 1,
+          "predicted_minimum": "153.7",
+          "actual_minimum": "151.7",
+          "minimum_error": "2",
+          "predicted_maximum": "156.7",
+          "actual_maximum": "154.7",
+          "maximum_error": "2"
+        },
+        {
+          "zone": 2,
+          "predicted_minimum": "154.3",
+          "actual_minimum": "152.3",
+          "minimum_error": "2",
+          "predicted_maximum": "157.2",
+          "actual_maximum": "155.2",
+          "maximum_error": "2"
+        },
+        {
+          "zone": 3,
+          "predicted_minimum": "154.7",
+          "actual_minimum": "152.7",
+          "minimum_error": "2",
+          "predicted_maximum": "157.7",
+          "actual_maximum": "155.7",
+          "maximum_error": "2"
+        },
+        {
+          "zone": 4,
+          "predicted_minimum": "154.8",
+          "actual_minimum": "152.8",
+          "minimum_error": "2",
+          "predicted_maximum": "157.8",
+          "actual_maximum": "155.8",
+          "maximum_error": "2"
+        },
+        {
+          "zone": 5,
+          "predicted_minimum": "154.8",
+          "actual_minimum": "152.8",
+          "minimum_error": "2",
+          "predicted_maximum": "157.8",
+          "actual_maximum": "155.8",
+          "maximum_error": "2"
+        },
+        {
+          "zone": 6,
+          "predicted_minimum": "155.6",
+          "actual_minimum": "153.6",
+          "minimum_error": "2",
+          "predicted_maximum": "158.6",
+          "actual_maximum": "156.6",
+          "maximum_error": "2"
+        }
+      ],
+      "source_url": "https://nserbt.ca/sites/default/files/documents/gas/gasprice.pdf?1796962518"
     }
   ],
   "live_validation": {
-    "observed_events": 8,
-    "pending_events": 1
+    "observed_events": 9,
+    "pending_events": 0
   },
   "sources": [
     {
