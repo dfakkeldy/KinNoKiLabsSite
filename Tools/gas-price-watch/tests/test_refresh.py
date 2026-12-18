@@ -218,6 +218,7 @@ class UnreadableScheduleRefreshTests(unittest.TestCase):
     def test_it_is_rejected_when_the_archive_omits_the_friday_order(self):
         _, rejected, _ = self.load("2026-10-09", "2026-12-08")
         self.assertEqual([r["date"] for r in rejected], [date(2026, 12, 8)])
+        self.assertIn("Friday gasoline order", rejected[0]["reason"])
 
 
 if __name__ == "__main__":
