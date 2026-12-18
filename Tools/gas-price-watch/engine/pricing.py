@@ -89,7 +89,62 @@ def blend_benchmark(rows):
 NUM = r"([+-]?\d+(?:\.\d+)?)"
 
 
-def parse_order(text, effective, source_url, previous=None, *, allow_decision_date_conflict=False):
+DIESEL = r"Ultra-Low[- ]Sulfur Diesel"
+AMOUNT = r"[+-]?\d+(?:\.\d+)?"
+# Every line Tables A, B and C may contain, so an unfamiliar row is never assumed harmless.
+DIESEL_TABLES = {
+    "A": ([rf"{DIESEL} Oil \d+(?:\.\d+)? (?:{AMOUNT}|NIL)(?: (?:{AMOUNT}|NIL|N/A))?"],
+          [r"Petroleum Product Benchmark Forward(?: Winter)?", r"Price Averaging \(\+/-\)(?: Blending)?"]),
+    "B": ([rf"{DIESEL} Minimum Self-Service and Full-Service {AMOUNT}", rf"{DIESEL} Maximum Self-Service {AMOUNT}"],
+          [r"Credit Card Fee Retail Mark-up Adjustment"]),
+    "C": ([rf"{DIESEL} {AMOUNT}"], [r"Clean Fuel Regulations \(CFR\) Adjustor"]),
+}
+SIGNATURE = ([r"Halifax, Nova Scotia, this \d+\w* day of [A-Z][a-z]+,? \d{4}\.?"], [r"(?:Chief )?Clerk of the Board"])
+TABLE_FURNITURE = [r"\(cents per litre\)", r"Document: ?\d+", r"- ?\d+ ?-"]
+
+
+def diesel_only_decision(text):
+    """True when Tables A, B and C and the signature hold every expected line and nothing else."""
+    tables, _, signature = text.partition("DATED at")
+    parts = re.split(r"^\s*TABLE\s+[“\"](\w)[”\"]\s*$", tables, flags=re.M)
+    if parts[1::2] != list(DIESEL_TABLES):
+        return False
+    for (rows, headings), block in zip([*DIESEL_TABLES.values(), SIGNATURE], [*parts[2::2], signature]):
+        lines = [" ".join(line.split()) for line in block.splitlines() if line.strip()]
+        unmatched = [line for line in lines
+                     if not any(re.fullmatch(known, line) for known in headings + TABLE_FURNITURE)]
+        if len(unmatched) != len(rows) or not all(re.fullmatch(row, line) for row, line in zip(rows, unmatched)):
+            return False
+    return True
+
+
+def carry_unreadable_schedule(text, effective, previous, previous_is_adjacent):
+    """Return the standing gasoline zones when a diesel-only order's Schedule A has no text.
+
+    The Board's 2026-12-08 PDF draws Schedule A as outlines, so no text can be
+    extracted. Gasoline prices stand only if the readable decision reprices diesel
+    alone and the standing components still produce the same prices on this date.
+    """
+    schedule, decision, _ = text.partition("DECISION AND ORDER")
+    if schedule.strip() or not decision or not diesel_only_decision(text):
+        raise ValueError("Expected six regular gasoline zone rows")
+    if effective.weekday() == 4:
+        raise ValueError("A regular Friday order must set gasoline prices")
+    if previous is None:
+        raise ValueError("A partial order needs the preceding gasoline order")
+    if not previous_is_adjacent:
+        raise ValueError("Gasoline prices cannot be carried across an unresolved order")
+    # A missing archive entry leaves no rejected order, so also require this week's Friday setting.
+    last_friday = effective - timedelta(days=(effective.weekday() - 4) % 7)
+    if not last_friday <= previous["date"] < effective:
+        raise ValueError("The Friday gasoline order for this week is missing")
+    if audit_order(previous) or audit_order(dict(previous, date=effective)):
+        raise ValueError("The preceding gasoline prices no longer match the policy on this date")
+    return [dict(zone) for zone in previous["zones"]]
+
+
+def parse_order(text, effective, source_url, previous=None, *, allow_decision_date_conflict=False,
+                previous_is_adjacent=True):
     text = re.sub(r"([+-])\s+(?=\d)", r"\1", text)
     # One archived order prints +0,4. Preserve dates and normalize only short decimal fractions.
     text = re.sub(r"(\d+),(\d{1,2})(?!\d)", r"\1.\2", text)
@@ -122,10 +177,16 @@ def parse_order(text, effective, source_url, previous=None, *, allow_decision_da
             raise ValueError(f"Expected eight schedule columns for zone {zone}")
         zones.append(dict(zip(("base_wholesale", "excise", "provincial_tax", "wholesale",
                                "minimum", "maximum", "full_min", "full_max"), values), zone=zone))
+    if not zones:
+        zones = carry_unreadable_schedule(text, effective, previous, previous_is_adjacent)
+        warnings.append("Schedule A has no readable text. Tables A, B and C reprice diesel only, so "
+                        f"gasoline prices are carried from the preceding {previous['date']} order.")
     if len(zones) != 6:
         raise ValueError("Expected six regular gasoline zone rows")
     benchmark = re.search(r"Regular Gasoline\s*\(Grade 1\)\s*" + NUM
                           + r"\s+([+-]?\d+(?:\.\d+)?|NIL)", text, re.I)
+    if benchmark and not rows:
+        raise ValueError("A gasoline benchmark cannot accompany carried gasoline prices")
     if benchmark:
         minimum = re.findall(r"^\s*Gasoline Minimum Self-Service and Full-Service\s*" + NUM, text, re.M)
         maximum = re.findall(r"^\s*Gasoline Maximum Self-Service\s*" + NUM, text, re.M)

@@ -1,5 +1,6 @@
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "engine"))
 
 import json
@@ -8,8 +9,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import hosted_refresh
 import ns_gas
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal as D
 import pricing
 import rack_forecasting
@@ -124,6 +126,99 @@ class RefreshTests(unittest.TestCase):
             self.assertIn("Malformed current page", result["forecast_unavailable"])
             self.assertTrue(result["last_failed_refresh_at"])
             self.assertTrue((root / "report.html").exists())
+
+
+class UnreadableScheduleRefreshTests(unittest.TestCase):
+    """Replay the order that withheld every forecast from 2026-12-08 to 2026-12-17."""
+
+    def load(self, *days):
+        fixtures = Path(__file__).parent / "fixtures/orders"
+        entries = [dict(date=date.fromisoformat(d), source_url="official") for d in days]
+
+        def text(path):
+            day = days[-1] if path.name == "order-current.pdf" else path.stem
+            path = fixtures / f"{day}.txt"
+            return path.read_text() if path.exists() else ""
+
+        with patch.object(ns_gas, "pdf_text", side_effect=text):
+            return ns_gas.load_orders(entries[:-1], entries[-1])
+
+    def estimate(self, days, as_of, target):
+        orders, rejected, arithmetic = self.load(*days)
+        self.assertEqual((rejected, arithmetic), ([], []))
+        racks = {date(2026, 11, 27) + timedelta(days=i): D("120") for i in range((as_of - date(2026, 11, 27)).days)}
+        racks = {d: v for d, v in racks.items() if d.weekday() < 5}
+        parameters = dict(model_version=rack_forecasting.MODEL_VERSION, coefficients=list(map(D, ("0", ".6", ".4"))),
+                          training_fingerprint="d"*64, feature_bounds={})
+        # The earlier anchor is irrelevant to this failure; one synthetic prior setting completes the window.
+        history = [dict(orders[0], date=date(2026, 11, 27))] + orders
+        return orders, rolling.estimate(history, target, racks, parameters, as_of,
+                                        rejected_dates=[r["date"] for r in rejected])
+
+    def test_it_is_verified_while_it_is_the_current_order(self):
+        orders, forecast = self.estimate(("2026-12-04", "2026-12-08"), date(2026, 12, 9), date(2026, 12, 11))
+        self.assertEqual(orders[-1]["date"], date(2026, 12, 8))
+        self.assertEqual(forecast["anchor_date"], date(2026, 12, 4))
+
+    def test_it_does_not_block_the_windows_of_later_orders(self):
+        orders, forecast = self.estimate(("2026-12-04", "2026-12-08", "2026-12-11"),
+                                         date(2026, 12, 15), date(2026, 12, 18))
+        self.assertEqual([o["gasoline_setting"] for o in orders], [True, False, True])
+        self.assertEqual((forecast["prior_date"], forecast["anchor_date"]), (date(2026, 12, 4), date(2026, 12, 11)))
+
+    def test_both_failure_phases_publish_an_estimate_through_the_hosted_refresh(self):
+        fixtures = Path(__file__).parent / "fixtures/orders"
+        racks = {date(2026, 12, 4) + timedelta(days=i): D("120") for i in range(14)}
+        for as_of, current, setting in ((date(2026, 12, 9), date(2026, 12, 8), "2026-12-04"),
+                                        (date(2026, 12, 15), date(2026, 12, 11), "2026-12-11")):
+            now = datetime(as_of.year, as_of.month, as_of.day, 22, tzinfo=timezone.utc)
+            days = [date(2026, 11, 27), date(2026, 12, 4), date(2026, 12, 8), date(2026, 12, 11)]
+            published = {d: v for d, v in racks.items() if d < as_of and d.weekday() < 5}
+            published.update({date(2026, 11, 27) + timedelta(days=i): D("120") for i in (0, 3, 4, 5, 6)})
+
+            def text(path, current=current):
+                day = current if path.name == "order-current.pdf" else date.fromisoformat(path.stem)
+                if day == date(2026, 11, 27):  # One synthetic earlier setting completes the first window.
+                    return ((fixtures / "2026-12-04.txt").read_text().replace("December 4", "November 27"))
+                return (fixtures / f"{day}.txt").read_text()
+
+            def build(*, now, frozen_evaluation):
+                base = "/sites/default/files/"
+                (ns_gas.SOURCES / "historical-prices.html").write_text("".join(
+                    f'<a href="{base}{d}.pdf">{d:%B} {d.day}, {d.year}</a>' for d in days if d < current))
+                (ns_gas.SOURCES / "prices.html").write_text(
+                    f'{current:%A}, {current:%B} {current.day}, {current.year}'
+                    f'<a href="{base}documents/gas/gasprice.pdf?1">current</a>')
+                with patch.object(ns_gas, "pdf_text", side_effect=text), \
+                     patch.object(ns_gas, "load_racks", return_value=(published, {"dates": sorted(published)})):
+                    return ns_gas.build_snapshot({}, [], as_of, now=now, frozen_evaluation=frozen_evaluation)
+
+            with self.subTest(current), tempfile.TemporaryDirectory() as directory:
+                payload = hosted_refresh.refresh_public(Path(directory) / "cache", Path(directory) / "data",
+                                                        now=now, refresh_func=build)
+                self.assertEqual(payload["status"], "ok")
+                self.assertEqual(payload["current"]["date"], str(current))
+                self.assertEqual(payload["current"]["gasoline_setting_date"], setting)
+                self.assertEqual(payload["watch"]["anchor_date"], setting)
+
+    def test_it_stays_rejected_behind_an_order_that_could_not_be_read(self):
+        # An unread order later in the same week could have set gasoline prices.
+        real = pricing.parse_order
+
+        def fail_december_7(text, day, *args, **kwargs):
+            if day == date(2026, 12, 7):
+                raise ValueError("unreadable gasoline order")
+            return real(text, day, *args, **kwargs)
+
+        with patch.object(ns_gas.pricing, "parse_order", side_effect=fail_december_7):
+            _, rejected, _ = self.load("2026-12-04", "2026-12-07", "2026-12-08")
+        self.assertEqual([r["date"] for r in rejected], [date(2026, 12, 7), date(2026, 12, 8)])
+        self.assertIn("unresolved order", rejected[1]["reason"])
+
+    def test_it_is_rejected_when_the_archive_omits_the_friday_order(self):
+        _, rejected, _ = self.load("2026-10-09", "2026-12-08")
+        self.assertEqual([r["date"] for r in rejected], [date(2026, 12, 8)])
+        self.assertIn("Friday gasoline order", rejected[0]["reason"])
 
 
 if __name__ == "__main__":

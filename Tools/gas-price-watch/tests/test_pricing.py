@@ -71,6 +71,81 @@ class PricingTests(unittest.TestCase):
         self.assertFalse(partial["gasoline_setting"])
         self.assertEqual(partial["benchmark"], prior["benchmark"])
 
+    def _unreadable_schedule_order(self, text=None, effective=date(2026, 12, 8), **changes):
+        """The real 2026-12-08 diesel interrupter; its Schedule A page has outlines but no text."""
+        prior = pricing.parse_order((SOURCES / "orders/2026-12-04.txt").read_text(),
+                                    date(2026, 12, 4), "prior")
+        prior.update(changes.pop("prior", {}))
+        if text is None:
+            text = (SOURCES / "orders/2026-12-08.txt").read_text()
+        return prior, pricing.parse_order(text, effective, "partial", prior, **changes)
+
+    def test_diesel_only_order_with_unreadable_schedule_carries_gas(self):
+        prior, order = self._unreadable_schedule_order()
+        self.assertFalse(order["gasoline_setting"])
+        self.assertEqual(order["zones"], prior["zones"])
+        # Read by eye from the outlined Schedule A page of the official PDF.
+        self.assertEqual([(str(z["base_wholesale"]), str(z["wholesale"]), str(z["minimum"]), str(z["maximum"]))
+                          for z in order["zones"]],
+                         [("111.89", "127.39", "154.0", "157.0"), ("112.39", "127.89", "154.6", "157.5"),
+                          ("112.79", "128.29", "155.0", "158.0"), ("112.89", "128.39", "155.1", "158.1"),
+                          ("112.89", "128.39", "155.1", "158.1"), ("113.59", "129.09", "155.9", "158.9")])
+        for field in ("benchmark", "forward", "clean_fuel", "credit_card"):
+            self.assertEqual(order[field], prior[field])
+        self.assertEqual(pricing.audit_order(order), [])
+        self.assertIn("2026-12-04", order["source_warnings"][0])
+
+    def test_unreadable_schedule_is_rejected_unless_the_order_is_provably_diesel_only(self):
+        text = (SOURCES / "orders/2026-12-08.txt").read_text()
+        gasoline = (SOURCES / "orders/2026-12-11.txt").read_text()
+        def edit(old, new):
+            self.assertEqual(text.count(old), 1, old)
+            return text.replace(old, new), None
+
+        table_b, table_c, dated = "TABLE “B”", "TABLE “C”", "DATED at"
+        schedule_row = " 120.00 0.0 15.5 135.50 163.2 166.2 163.2 999.9\n"
+        cases = {
+            "gasoline order": (gasoline[gasoline.index("DECISION AND ORDER"):]
+                               .replace("Friday, December 11,", "Tuesday, December 8,"), None),
+            "gasoline credit-card row": edit(table_c, "Gasoline Maximum Self-Service  +0.6\n" + table_c),
+            "gasoline row without its name": edit(table_b, "Regular (Grade 1)  95.00  -1.60\n" + table_b),
+            "misspelled gasoline row": edit(table_b, "Regular Gasolne (Grade 1)  95.00  -1.60\n" + table_b),
+            "row whose label is outlined": edit(table_b, "95.00  -1.60\n" + table_b),
+            "unknown clean-fuel row": edit(dated, "Motor Fuel  +10.05\n" + dated),
+            "extra table": edit(dated, "TABLE “D”\n Regular Fuel Margin  +2.0\n" + dated),
+            "missing Table B": edit(table_b, ""),
+            "no diesel benchmark": edit("132.89", ""),
+            "no forward or winter values": edit("-3.20            +5.71", ""),
+            "no maximum diesel row": edit("Ultra-Low-Sulfur Diesel Maximum Self-Service", ""),
+            "no diesel clean-fuel value": edit("+11.13", ""),
+            "table after the signature": (text + "\n TABLE “D”\n Gasoline Margin +2.0\n", None),
+            "schedule after the signature": (text + "\n Ultra-low Sulfur Diesel" + schedule_row, None),
+            "gasoline benchmark before the tables": edit("TABLE “A”", "Regular Gasoline (Grade 1) 90.08 -1.60\n TABLE “A”"),
+            "undated decision": edit(dated, "Given at"),
+            "partly readable schedule": ("            Zone 1\n" + text, None),
+            "one readable gasoline row": (" Regular Unleaded" + schedule_row + text, None),
+            "schedule row whose label is outlined": (schedule_row + text, None),
+            "readable diesel schedule row": (" Ultra-low Sulfur Diesel" + schedule_row + text, None),
+            "regular Friday order": (text.replace("Tuesday, December 8,", "Friday, December 11,"), date(2026, 12, 11)),
+        }
+        for name, (changed, effective) in cases.items():
+            with self.subTest(name), self.assertRaises(ValueError):
+                self._unreadable_schedule_order(changed, effective or date(2026, 12, 8))
+
+    def test_unreadable_schedule_never_carries_stale_or_superseded_gas_prices(self):
+        text = (SOURCES / "orders/2026-12-08.txt").read_text()
+        with self.assertRaisesRegex(ValueError, "preceding gasoline order"):
+            pricing.parse_order(text, date(2026, 12, 8), "partial")
+        with self.assertRaisesRegex(ValueError, "unresolved order"):
+            self._unreadable_schedule_order(previous_is_adjacent=False)
+        for day in (date(2026, 11, 27), date(2026, 12, 11)):
+            with self.assertRaisesRegex(ValueError, "Friday gasoline order for this week"):
+                self._unreadable_schedule_order(prior=dict(date=day))
+        # Federal excise returns on 2027-02-01, so gasoline moves without a gasoline table.
+        after_tax_change = text.replace("December 8,", "February 2,").replace("2026:", "2027:")
+        with self.assertRaisesRegex(ValueError, "no longer match"):
+            self._unreadable_schedule_order(after_tax_change, date(2027, 2, 2), prior=dict(date=date(2027, 1, 29)))
+
     def test_archive_date_mismatch_rejected(self):
         with self.assertRaises(ValueError):
             pricing.parse_order((SOURCES / "orders/2026-10-09.txt").read_text(),

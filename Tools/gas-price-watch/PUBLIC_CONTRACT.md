@@ -4,7 +4,7 @@ Gas Price Watch is published at https://kinnokilabs.com/gas/, with hosted automa
 
 ## Data
 
-The public page fetches `https://raw.githubusercontent.com/dfakkeldy/KinNoKiLabsSite/gas-price-watch-data/latest.json` with a same-directory `bootstrap.json` fallback. The GitHub-hosted updater runs hourly and writes the separate data branch without rebuilding the static site. The data branch is excluded from Cloudflare preview builds. Main-branch code still follows PR checks and normal deployment.
+The public page fetches `https://raw.githubusercontent.com/dfakkeldy/KinNoKiLabsSite/gas-price-watch-data/latest.json` with a same-directory `bootstrap.json` fallback. The GitHub-hosted updater is scheduled hourly, but GitHub starts it less often (median gap 6 hours, October to December 2026). It writes the separate data branch without rebuilding the static site. The data branch is excluded from Cloudflare preview builds. Main-branch code still follows PR checks and normal deployment.
 
 Schema version 1, JSON strings for all monetary values. Required fields:
 
