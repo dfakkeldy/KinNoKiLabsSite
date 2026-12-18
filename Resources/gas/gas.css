@@ -4,34 +4,40 @@
    clear 4.5:1 on --surface and --bg in their theme. */
 .page-gas { --gas-low: #85b5ff; }
 [data-theme="light"] .page-gas { --gas-low: #165fb9; }
-.gas-page { padding-top: clamp(40px, 6vw, 72px); }
-.gas-app { display: grid; gap: 32px; }
-.gas-toolbar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px; }
-.gas-zone-field { display: grid; gap: 8px; }
+.gas-page { padding-top: clamp(16px, 3vw, 40px); overflow-wrap: anywhere; }
+.gas-page .eyebrow { margin-bottom: 6px; }
+.gas-page .page-title { font-size: clamp(30px, 4vw, 52px); }
+.gas-page .page-lede { margin-top: 8px; font-size: clamp(14px, 1.5vw, 17px); line-height: 1.45; }
+.gas-page .gas-app { margin-top: clamp(12px, 2vw, 24px); }
+.gas-app { display: grid; gap: 14px; }
+.gas-app a { display: inline-flex; align-items: center; min-height: 32px; }
+.gas-zone-field, .gas-zone-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; }
 .gas-zone-field label { font-size: 14px; font-weight: 600; }
-.gas-zone-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
-.gas-zone-controls > a { display: inline-flex; align-items: center; min-height: 44px; }
-.gas-zone-controls select { min-height: 48px; min-width: 174px; padding: 10px 38px 10px 16px; border-radius: 10px; border: 1px solid var(--gold-hairline); background: var(--surface); color: var(--text); font: inherit; }
-/* Type scale for the whole app: 15px secondary copy, 13px captions. */
-/* The freshness line and the control that re-reads the feed share one bar,
-   so the refresh reads as part of the status, not as the page's action. */
-.gas-status-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 12px 14px 12px 20px; border: 1px solid var(--separator); border-left: 3px solid var(--gold-text); border-radius: 0 12px 12px 0; }
-.gas-status-bar:has(.gas-feed-status[data-state="fresh"]) { border-left-color: var(--gold-hairline); }
-.gas-feed-status { flex: 1 1 320px; min-width: 0; color: var(--text-muted); font-size: 15px; line-height: 1.6; }
-.gas-refresh { flex: none; min-height: 44px; }
+.gas-zone-controls { flex: 1; }
+.gas-zone-controls > a { min-height: 44px; }
+.gas-zone-controls select { min-height: 44px; max-width: 100%; padding: 8px 24px 8px 12px; border-radius: 10px; border: 1px solid var(--text-muted); background: var(--surface); color: var(--text); font: inherit; }
+
+/* Keep the time beside its refresh control. Give a withheld reason the
+   full line on narrow screens. */
+.gas-status-bar { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-block: 1px solid var(--separator); }
+.gas-feed-status { flex: 1; color: var(--text-muted); font-size: 14px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.gas-feed-status span, .gas-range .gas-price-unit { text-wrap: balance; }
+.gas-feed-status strong { color: var(--text); font-weight: 500; margin-right: 8px; }
+.gas-status-bar:has([data-state="withheld"]) { padding: 12px; border: 1px solid var(--gold-hairline); border-left: 3px solid var(--gold-text); background: var(--tinted-surface); border-radius: 10px; }
+.gas-feed-status[data-state="withheld"] strong { display: block; margin: 0 0 6px; }
+.gas-refresh { min-height: 44px; border-color: var(--text-muted); font-size: 14px; padding-inline: 12px; }
 .gas-refresh:disabled { opacity: .7; cursor: wait; }
-.gas-content { display: grid; gap: clamp(40px, 6vw, 64px); min-width: 0; }
+/* Keep the watch table's intrinsic width inside its own scroll region. */
+.gas-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--section-gap) / 2); min-width: 0; }
 /* Both cards run to the same foot, with their closing disclosures on one
    line, however much the estimate card has to say. */
 .gas-price-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
-.gas-card { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: clamp(22px, 3vw, 32px); background: var(--surface); border: 1px solid var(--separator); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.gas-card { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: clamp(14px, 2.4vw, 28px); background: var(--surface); border: 1px solid var(--separator); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .gas-card > * { align-self: stretch; }
 .gas-card > a { align-self: flex-start; }
 .gas-card > .gas-details:last-child { margin-top: auto; }
-.gas-card > :nth-last-child(2) { margin-bottom: 24px; }
-.gas-card h2 { font-size: clamp(20px, 2.4vw, 26px); }
-.gas-card .eyebrow { margin-bottom: 12px; }
-.gas-card-estimate { border-color: var(--gold-hairline); }
+.gas-card > :nth-last-child(2) { margin-bottom: 12px; }
+.gas-card:not(.gas-card-estimate) { border-color: var(--gold-hairline); }
 /* Withheld: the estimate card steps back to a dashed, unshadowed outline
    that keeps its full slot beside the official price (no void under a
    short card). Its status sits in the badge; the note and the link to the
@@ -43,19 +49,25 @@
 .gas-withheld-note { max-width: 34ch; color: var(--text-muted); font-size: 15px; line-height: 1.65; }
 .gas-withheld-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
 .gas-withheld-link::after { content: "↓" / ""; margin-left: 6px; }
-.gas-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
-.gas-card-top h2 { font-size: 19px; }
-.gas-badge { display: inline-flex; padding: 5px 10px; border: 1px solid var(--gold-hairline); border-radius: var(--radius-pill); font-size: 13px; font-weight: 500; color: var(--gold-text); }
-.gas-price { font-size: clamp(46px, 6vw, 70px); font-weight: 600; line-height: 1.1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.gas-price-unit { margin-top: 7px; font-size: 13px; color: var(--text-muted); }
-.gas-price-maximum { margin-top: 20px; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.gas-card-note { margin-top: 14px; color: var(--text-muted); font-size: 15px; line-height: 1.6; }
-.gas-change { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 16px; font-weight: 600; color: var(--gold-text); font-variant-numeric: tabular-nums; }
-.gas-change::before { content: "→" / ""; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--gold-hairline); font-size: 15px; line-height: 1; }
-.gas-change[data-direction="down"]::before { content: "↓" / ""; }
-.gas-change[data-direction="up"]::before { content: "↑" / ""; }
-.gas-card-estimate .gas-price-maximum { padding-top: 18px; border-top: 1px solid var(--separator); }
-.gas-coverage { margin-top: 12px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.gas-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 14px; }
+.gas-card-top h2 { font-size: clamp(16px, 1.6vw, 20px); }
+.gas-badge { display: inline-flex; padding: 3px 8px; border: 1px solid var(--gold-hairline); border-radius: var(--radius-pill); font-size: 13px; font-weight: 500; color: var(--gold-text); }
+.gas-range { display: grid; grid-template-columns: 1.15fr 1fr; align-items: baseline; gap: 10px; font-variant-numeric: tabular-nums; }
+.gas-price { font-size: clamp(38px, 5vw, 64px); font-weight: 600; line-height: 1.1; letter-spacing: -.04em; }
+.gas-estimate-price { font-weight: 500; }
+.gas-price-unit { margin-top: 4px; font-size: 13px; line-height: 1.35; color: var(--text-muted); }
+.gas-price-maximum { display: flex; flex-direction: column-reverse; text-align: right; }
+.gas-maximum-value { font-size: clamp(18px, 2vw, 26px); font-weight: 500; line-height: 1.2; }
+.gas-card-note { margin-top: 10px; color: var(--text-muted); font-size: 15px; line-height: 1.5; }
+.gas-change { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.gas-change strong { font-size: clamp(18px, 2vw, 23px); color: var(--gold-text); font-weight: 600; }
+.gas-change strong::before { content: "→ " / ""; }
+.gas-change[data-direction="down"] strong::before { content: "↓ " / ""; }
+.gas-change[data-direction="up"] strong::before { content: "↑ " / ""; }
+.gas-coverage { display: grid; gap: 8px; margin-top: 14px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.gas-quotes { display: flex; gap: 4px; }
+.gas-quotes span { width: 24px; height: 7px; border: 1px solid var(--text-muted); border-radius: 2px; }
+.gas-quotes .observed { background: var(--gold-text); border-color: var(--gold-text); }
 .gas-empty { margin-top: 18px; font-size: 24px; font-weight: 500; }
 .gas-notice { padding: 20px; border: 1px solid var(--gold-hairline); border-radius: 12px; line-height: 1.65; }
 .gas-details { margin-top: 24px; border-top: 1px solid var(--separator); padding-top: 8px; }
@@ -74,8 +86,8 @@
 /* The test results and the sources each open a new movement: a hairline
    and the same breathing room above as below, so the long run from the
    ledger to the watch card has resting points. */
-.gas-performance, .gas-sources { padding-top: clamp(40px, 6vw, 64px); border-top: 1px solid var(--separator); }
-.gas-section .section-title { font-size: clamp(25px, 3.4vw, 34px); }
+.gas-performance, .gas-sources { padding-top: calc(var(--section-gap) / 2); border-top: 1px solid var(--separator); }
+.gas-section .section-title { font-size: var(--text-h2); }
 .gas-section .section-head { margin-bottom: 24px; }
 .gas-section-note { margin-top: 20px; max-width: 78ch; color: var(--text-muted); font-size: 15px; line-height: 1.6; }
 .gas-stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -97,7 +109,7 @@
     radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, .45), transparent) right center / 14px 100% no-repeat scroll,
     var(--surface);
 }
-.gas-table { width: 100%; border-collapse: collapse; font-size: 15px; text-align: left; font-variant-numeric: tabular-nums; }
+.gas-table { overflow-wrap: normal; width: 100%; border-collapse: collapse; font-size: 15px; text-align: left; font-variant-numeric: tabular-nums; }
 .gas-table caption { padding: 14px 16px; text-align: left; font-size: 13px; color: var(--text-muted); background: var(--surface); }
 .gas-table th, .gas-table td { padding: 14px 16px; border-top: 1px solid var(--separator); vertical-align: top; }
 .gas-table thead th { background: var(--surface); font-size: 13px; font-weight: 500; color: var(--text-muted); }
@@ -105,10 +117,10 @@
 .gas-table td { white-space: nowrap; }
 .gas-table tr[data-selected="true"] { background: var(--fill-2); }
 .gas-all-zones { margin-top: 24px; }
-.gas-watch { padding: clamp(22px, 3vw, 32px); background: var(--surface); border: 1px solid var(--gold-hairline); border-radius: var(--radius-card); }
+.gas-watch { padding: clamp(14px, 2.4vw, 28px); background: var(--surface); border: 1px solid var(--gold-hairline); border-radius: var(--radius-card); }
 .gas-watch-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 18px; }
 /* Same title scale as the page's other section heads. */
-.gas-watch .section-title { font-size: clamp(25px, 3.4vw, 34px); }
+.gas-watch .section-title { font-size: var(--text-h2); }
 .gas-watch-status { font-size: clamp(19px, 2.5vw, 24px); font-weight: 500; }
 .gas-watch-gap { margin-top: 12px; font-size: clamp(30px, 4vw, 44px); line-height: 1.2; font-weight: 500; font-variant-numeric: tabular-nums; }
 .gas-watch-description { margin: 18px 0; max-width: 75ch; color: var(--text-muted); font-size: 15px; }
@@ -125,7 +137,7 @@
 .gas-comparison { padding: clamp(18px, 3vw, 28px); margin: 0 0 24px; border: 1px solid var(--separator); border-radius: 16px; background: var(--surface); }
 .gas-comparison-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 .gas-comparison-controls label { font-size: 15px; font-weight: 500; }
-.gas-comparison-select { max-width: 100%; min-height: 44px; padding: 8px 36px 8px 12px; border: 1px solid var(--gold-hairline); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 15px; }
+.gas-comparison-select { max-width: 100%; min-height: 44px; padding: 8px 36px 8px 12px; border: 1px solid var(--text-muted); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 15px; }
 .gas-comparison-select:disabled { opacity: .65; }
 .gas-comparison-explanation, .gas-comparison-empty { margin-top: 16px; font-size: 15px; line-height: 1.6; color: var(--text-muted); }
 .gas-comparison-result { margin-top: 24px; font-size: 16px; line-height: 1.6; font-variant-numeric: tabular-nums; }
@@ -170,12 +182,31 @@
 .gas-issue-value[data-sign="high"] { color: var(--gold-text); font-weight: 500; }
 .gas-issue-value[data-sign="low"] { color: var(--gas-low); font-weight: 500; }
 .gas-issue-value[data-sign="exact"] { font-weight: 700; }
-.gas-source-list { display: grid; gap: 14px; padding-left: 20px; font-size: 15px; overflow-wrap: anywhere; }
+.gas-source-list { display: grid; gap: 6px; padding-left: 20px; font-size: 15px; overflow-wrap: anywhere; }
 .gas-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
 .gas-footer .footer-tagline { flex-basis: 100%; }
 .gas-footer .font-toggle { margin-left: auto; min-height: 44px; }
 .gas-footer .footer-legal-links a { font-size: 15px; }
 @media (max-width: 700px) {
+  .gas-app { gap: 10px; }
+  .gas-zone-field { column-gap: 10px; }
+  .gas-zone-controls { gap: 6px 10px; justify-content: space-between; }
+  .gas-zone-controls > a { font-size: 13px; }
+  .gas-zone-controls select { padding-inline: 8px; }
+  .gas-feed-status, .gas-refresh { font-size: 13px; }
+  .gas-feed-status strong { display: block; margin: 0; }
+  .gas-status-bar:has([data-state="withheld"]) { flex-direction: column; align-items: start; gap: 8px; }
+  .gas-card { padding-bottom: 6px; }
+  .gas-card:has(.gas-details[open]), .gas-card:has(.gas-withheld) { padding-bottom: 16px; }
+  .gas-card-top { margin-bottom: 8px; }
+  .gas-card .gas-card-note { margin-top: 6px; font-size: 14px; }
+  .gas-card > :nth-last-child(2) { margin-bottom: 6px; }
+  .gas-card .gas-details { padding-top: 0; }
+  .gas-section .section-head { margin-bottom: 16px; }
+  .gas-section .section-lede { margin-top: 8px; font-size: 15px; }
+  .gas-watch .gas-table :is(th, td) { padding: 10px 6px; font-size: 13px; }
+  .gas-watch-description { margin: 12px 0; }
+  .gas-price-grid { gap: 12px; }
   .gas-price-grid,
   .gas-price-grid.is-withheld { grid-template-columns: 1fr; }
   .gas-comparison-frame { grid-template-columns: 38px minmax(0, 1fr); }
@@ -184,11 +215,11 @@
      the card, each saved estimate takes one full-width line (label, price,
      issue time), then the official outcome and the error sit side by side.
      Nothing wraps into a three-line timestamp or runs off a phone. */
-  .gas-ledger .gas-table { min-width: 0; }
+  .gas-ledger .gas-table { min-width: 0; overflow-wrap: anywhere; }
   .gas-ledger .gas-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .gas-ledger .gas-table, .gas-ledger .gas-table tbody { display: block; }
   .gas-ledger .gas-table caption { display: block; }
-  .gas-ledger .gas-table tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 16px; padding: 16px 14px; border-top: 1px solid var(--separator); }
+  .gas-ledger .gas-table tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 12px; padding: 14px; border-top: 1px solid var(--separator); }
   .gas-ledger td[data-label="Saved estimate"] { grid-column: 1 / -1; }
   .gas-ledger td[data-label="Saved estimate"] .gas-issue { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; margin-bottom: 6px; }
   .gas-ledger td[data-label="Saved estimate"] .gas-issue-label { flex: none; width: 3.6em; }
@@ -199,7 +230,7 @@
   .gas-ledger .gas-table td { padding: 0; border: 0; white-space: normal; min-width: 0; }
   .gas-ledger .gas-table td::before { content: attr(data-label); display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
   .gas-stat-grid { grid-template-columns: 1fr; }
-  .gas-stat { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center; }
+  .gas-stat { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 14px; align-items: center; }
   .gas-stat-value { margin-top: 0; font-size: 27px; }
   .gas-stat p:last-child { grid-column: 1 / -1; margin-top: 0; }
   .gas-table th, .gas-table td { padding: 12px; }
@@ -214,4 +245,19 @@
 @media (max-width: 380px) {
   .gas-stat { display: block; }
   .gas-stat-value { margin: 12px 0 8px; }
+}
+@media (max-width: 359px) {
+  .gas-zone-controls { flex-basis: 100%; }
+  .gas-price { font-size: 34px; }
+}
+.font-opendyslexic .gas-zone-controls { flex: auto; }
+.font-opendyslexic .gas-range { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.font-opendyslexic .gas-price-maximum { text-align: left; }
+@media (prefers-reduced-motion: reduce) {
+  .gas-details summary::before { transition: none; }
+}
+@media (forced-colors: active) {
+  .gas-quotes .observed { border: 4px solid CanvasText; }
+  .gas-comparison-bar, .gas-comparison-exact { fill: CanvasText; }
+  .gas-comparison-zero { stroke: CanvasText; }
 }
