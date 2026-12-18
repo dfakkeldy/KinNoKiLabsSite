@@ -174,8 +174,10 @@ def load_orders(entries, current):
     for day, entry in sorted(entries.items()):
         path = SOURCES / ("order-current.pdf" if day == current["date"] else f"orders/{day}.pdf")
         try:
+            adjacent = not (orders and rejected and rejected[-1]["date"] > orders[-1]["date"])
             order = pricing.parse_order(pdf_text(path), day, entry["source_url"], orders[-1] if orders else None,
-                                        allow_decision_date_conflict=day == date(2026, 5, 23))
+                                        allow_decision_date_conflict=day == date(2026, 5, 23),
+                                        previous_is_adjacent=adjacent)
             orders.append(order)
             issues = pricing.audit_order(order)
             if issues:
@@ -483,8 +485,13 @@ def summarize(snapshot):
         print(f"Reported forecast, {reference['source']}, {reference['effective_date']}: "
               f"{reference['gasoline_change_cents']} cents/litre")
     audit = snapshot["audit"]
+    # Two separate counts: formula mismatches, then orders that could not be read. Name both.
     print(f"Formula matched {audit['matching_orders']}/{audit['orders']} parsed orders; "
           f"{len(audit['rejected_orders'])} orders require source review.")
+    for issue in audit["arithmetic_issues"]:
+        print(f"  Formula mismatch {issue['date']}: {issue['source_url']}")
+    for rejected in audit["rejected_orders"]:
+        print(f"  Needs source review {rejected['date']}: {rejected['reason']} ({rejected['source_url']})")
     print("Report: " + str(ROOT / "report.html"))
 
 

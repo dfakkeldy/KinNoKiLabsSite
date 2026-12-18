@@ -89,7 +89,37 @@ def blend_benchmark(rows):
 NUM = r"([+-]?\d+(?:\.\d+)?)"
 
 
-def parse_order(text, effective, source_url, previous=None, *, allow_decision_date_conflict=False):
+def diesel_only_decision(text):
+    """True when Tables A, B and C are all readable and prescribe diesel, not gasoline."""
+    parts = re.split(r"^\s*TABLE\s+[“\"]([ABC])[”\"]\s*$", text, flags=re.M)
+    if parts[1::2] != ["A", "B", "C"] or re.search(r"gasoline", "".join(parts[2::2]), re.I):
+        return False
+    diesel = r"^\s*Ultra-Low[- ]Sulfur Diesel"
+    # A benchmark is unsigned and comes first; a signed forward correction cannot stand in for it.
+    rows = (diesel + r"(?: Oil)?\s+\d+(?:\.\d+)?\s", diesel + r"\D*\s" + NUM, diesel + r"\s+" + NUM)
+    return all(re.search(row, table, re.M | re.I) for row, table in zip(rows, parts[2::2]))
+
+
+def carry_unreadable_schedule(text, effective, previous, previous_is_adjacent):
+    """Return the standing gasoline zones when a diesel-only order's Schedule A has no text.
+
+    The Board's 2026-12-08 PDF draws Schedule A as outlines, so no text can be
+    extracted. Gasoline prices stand only if the readable decision reprices diesel
+    alone and the standing components still produce the same prices on this date.
+    """
+    if re.search(r"^\s*Zone\s+\d|Unleaded|PRICE SCHEDULE", text, re.M | re.I) or not diesel_only_decision(text):
+        raise ValueError("Expected six regular gasoline zone rows")
+    if previous is None:
+        raise ValueError("A partial order needs the preceding gasoline order")
+    if not previous_is_adjacent:
+        raise ValueError("Gasoline prices cannot be carried across an unresolved order")
+    if audit_order(dict(previous, date=effective)):
+        raise ValueError("The preceding gasoline prices no longer match the policy on this date")
+    return [dict(zone) for zone in previous["zones"]]
+
+
+def parse_order(text, effective, source_url, previous=None, *, allow_decision_date_conflict=False,
+                previous_is_adjacent=True):
     text = re.sub(r"([+-])\s+(?=\d)", r"\1", text)
     # One archived order prints +0,4. Preserve dates and normalize only short decimal fractions.
     text = re.sub(r"(\d+),(\d{1,2})(?!\d)", r"\1.\2", text)
@@ -122,6 +152,10 @@ def parse_order(text, effective, source_url, previous=None, *, allow_decision_da
             raise ValueError(f"Expected eight schedule columns for zone {zone}")
         zones.append(dict(zip(("base_wholesale", "excise", "provincial_tax", "wholesale",
                                "minimum", "maximum", "full_min", "full_max"), values), zone=zone))
+    if not zones:
+        zones = carry_unreadable_schedule(text, effective, previous, previous_is_adjacent)
+        warnings.append("Schedule A has no readable text. Tables A, B and C reprice diesel only, so "
+                        f"gasoline prices stand from the {previous['date']} order.")
     if len(zones) != 6:
         raise ValueError("Expected six regular gasoline zone rows")
     benchmark = re.search(r"Regular Gasoline\s*\(Grade 1\)\s*" + NUM

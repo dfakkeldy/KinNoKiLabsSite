@@ -22,6 +22,10 @@ The engine downloads and parses the original public sources. Current Board pages
 
 The engine reads the real issuance clock after downloading. The public `checked_at` uses the completion clock, and publication rechecks expiry at 00:01 America/Halifax, including daylight saving time. The public feed preserves the last gasoline setting date separately from the latest official order, so a diesel-only order does not reset the watch. A new Friday requires its official gasoline setting before the following week's estimate is available. Explicit `now` arguments are for deterministic tests.
 
+### Orders whose Schedule A has no text
+
+The Board's 2026-12-08 diesel interrupter draws Schedule A as outlines, so `pdftotext` returns a blank first page. A person can read it, and its six regular gasoline rows equal the 2026-12-04 order. Such an order is accepted only when Tables A, B and C are readable and prescribe diesel alone, the preceding order was itself verified, and the standing gasoline components still reproduce the standing prices under the policy on the new date. The order then carries those gasoline prices with a source warning and never counts as a gasoline setting. Any other missing or partial schedule stays rejected, and a rejected order inside the input windows still withholds the estimate. The refresh log names each rejected order and each formula mismatch.
+
 ## Frozen model and retrospective evidence
 
 `frozen-evaluation.json` is the vetted evaluation snapshot, preserved byte for byte with SHA-256 `b64be7630014e4d5755fa809573b7f09a0fa2d6e8664629e788481c2c967030a`. The hosted wrapper supplies it to `ns_gas.refresh(frozen_evaluation=...)`; hosted refreshes do not refit coefficients, recalculate historical error references or overwrite the original `legacy_common` comparison from incomplete or revised archives. Direct engine research calls without the override keep the original fitting and evaluation behavior.
@@ -52,11 +56,11 @@ An injected callback accepts `now` and `frozen_evaluation` keyword arguments and
 python3 -m unittest discover -s Tools/gas-price-watch/tests
 ```
 
-The suite contains 130 tests: 99 ported engine tests and 31 hosted-wrapper or frozen-model tests. Tests cover policy dates, holidays, leakage, missing quotes, projections, watch outcomes, time zones, frozen parameters, public field filtering, error fallback, unique event counts and immutable record conflicts. All mutations and issuance use temporary directories. Tests do not download sources or touch an existing private ledger.
+The suite contains 136 tests: 99 ported engine tests, 31 hosted-wrapper or frozen-model tests, and 6 tests for orders whose schedule has no text. Tests cover policy dates, holidays, leakage, missing quotes, projections, watch outcomes, time zones, frozen parameters, public field filtering, error fallback, unique event counts and immutable record conflicts. All mutations and issuance use temporary directories. Tests do not download sources or touch an existing private ledger.
 
 Ten of the original 109 tests are intentionally omitted: five report-interface tests for the old local HTML report, and five integration tests requiring downloaded vendor XLSX or HTML archives. Synthetic XLSX and HTML fixtures retain parser and validation coverage. The public page has its separate frontend tests; live source integration is a separate verification step.
 
-The seven government order-text fixtures are extracts from these public official PDFs:
+The ten government order-text fixtures are extracts from these public official PDFs:
 
 | Effective date | Official source |
 | --- | --- |
@@ -67,3 +71,6 @@ The seven government order-text fixtures are extracts from these public official
 | 2026-09-12 | [Tribunal order 354](https://nserbt.ca/sites/default/files/gasprice_354.pdf) |
 | 2026-10-02 | [Tribunal order 359](https://nserbt.ca/sites/default/files/gasprice_359.pdf) |
 | 2026-10-09 | [Tribunal order 360](https://nserbt.ca/sites/default/files/gasprice_360.pdf) |
+| 2026-12-04 | [Tribunal order 371](https://nserbt.ca/sites/default/files/gasprice_371.pdf) |
+| 2026-12-08 | [Tribunal order 372](https://nserbt.ca/sites/default/files/gasprice_372.pdf) |
+| 2026-12-11 | [Tribunal order 373](https://nserbt.ca/sites/default/files/gasprice_373.pdf) |
