@@ -99,7 +99,7 @@ DIESEL_TABLES = {
           [r"Credit Card Fee Retail Mark-up Adjustment"]),
     "C": ([rf"{DIESEL} {AMOUNT}"], [r"Clean Fuel Regulations \(CFR\) Adjustor"]),
 }
-SIGNATURE = ([r"Halifax, Nova Scotia, this \d+\w* day of [A-Z][a-z]+,? \d{4}\.?"], [r"Clerk of the Board"])
+SIGNATURE = ([r"Halifax, Nova Scotia, this \d+\w* day of [A-Z][a-z]+,? \d{4}\.?"], [r"(?:Chief )?Clerk of the Board"])
 TABLE_FURNITURE = [r"\(cents per litre\)", r"Document: ?\d+", r"- ?\d+ ?-"]
 
 

@@ -78,8 +78,10 @@ export function mountGasWatch(root, { document = root.ownerDocument, window = gl
   function priceRange(price, estimated = false) {
     const range = el('div', 'gas-range');
     const minimum = el('div');
-    minimum.append(el('p', estimated ? 'gas-price gas-estimate-price' : 'gas-price gas-current-price', formatPrice(price.minimum)),
-      el('p', 'gas-price-unit', estimated ? 'Estimated minimum\u00a0· CAD per litre' : 'Minimum · CAD per litre'));
+    // The separator stays with the words before it when the label wraps.
+    const unit = el('p', 'gas-price-unit');
+    unit.append(el('span', 'gas-nowrap', estimated ? 'Estimated minimum ·' : 'Minimum ·'), el('span', '', ' CAD per litre'));
+    minimum.append(el('p', estimated ? 'gas-price gas-estimate-price' : 'gas-price gas-current-price', formatPrice(price.minimum)), unit);
     const maximum = el('p', 'gas-price-maximum');
     maximum.append(el('span', 'gas-price-unit', estimated ? 'Estimated maximum ' : 'Maximum '),
       el('span', 'gas-maximum-value', `${formatPrice(price.maximum)} / L`));
@@ -318,8 +320,12 @@ export function mountGasWatch(root, { document = root.ownerDocument, window = gl
     const at = now(); const view = assessSnapshot(data, at); lastReason = view.reason;
     const feedLabel = source === 'bootstrap' ? 'Live feed unavailable. Using a saved snapshot. ' : source === 'last_received' ? 'Live feed unavailable. Using the last received snapshot. ' : '';
     feedStatus.replaceChildren(el('strong', '', `${feedLabel}${view.reason ? messages[view.reason] : 'Source check is current.'}`));
-    // No-break spaces keep "8:00 p.m. AST" on one line beside the button.
-    if (view.checkedAt) feedStatus.append(el('span', '', ` Last checked ${formatTimestamp(view.checkedAt).replace(/\d{1,2}:\d{2}.*$/, (time) => time.replace(/\s/g, '\u00a0'))}.`));
+    if (view.checkedAt) {
+      // The clock time stays on one line beside the button.
+      const [, day, time] = formatTimestamp(view.checkedAt).match(/^(.*?)(\d{1,2}:\d{2}.*)$/);
+      const checked = el('span', '', ` Last checked ${day}`);
+      checked.append(el('span', 'gas-nowrap', `${time}.`)); feedStatus.append(checked);
+    }
     feedStatus.setAttribute('data-state', view.reason || source !== 'live' ? 'withheld' : 'fresh');
     const summary = el('section', 'gas-summary', null, { 'aria-label': `Zone ${zone} regular self-service gasoline prices` });
     const prices = el('div', 'gas-price-grid'); prices.append(currentCard(view), estimateCard(view));

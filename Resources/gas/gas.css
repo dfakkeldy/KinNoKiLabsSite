@@ -13,7 +13,9 @@
 .gas-app a { display: inline-flex; align-items: center; min-height: 32px; }
 .gas-zone-field, .gas-zone-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; }
 .gas-zone-field label { font-size: 14px; font-weight: 600; }
-.gas-zone-controls { flex: 1; }
+.gas-zone-controls { flex: auto; }
+/* Two classes, so the text-wrap: balance rules below cannot re-enable wrapping. */
+.gas-app .gas-nowrap { white-space: nowrap; }
 .gas-zone-controls > a { min-height: 44px; }
 .gas-zone-controls select { min-height: 44px; max-width: 100%; padding: 8px 24px 8px 12px; border-radius: 10px; border: 1px solid var(--text-muted); background: var(--surface); color: var(--text); font: inherit; }
 
@@ -247,10 +249,8 @@
   .gas-stat-value { margin: 12px 0 8px; }
 }
 @media (max-width: 359px) {
-  .gas-zone-controls { flex-basis: 100%; }
   .gas-price { font-size: 34px; }
 }
-.font-opendyslexic .gas-zone-controls { flex: auto; }
 .font-opendyslexic .gas-range { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
 .font-opendyslexic .gas-price-maximum { text-align: left; }
 @media (prefers-reduced-motion: reduce) {
