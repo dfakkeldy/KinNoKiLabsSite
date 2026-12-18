@@ -89,15 +89,31 @@ def blend_benchmark(rows):
 NUM = r"([+-]?\d+(?:\.\d+)?)"
 
 
+DIESEL = r"Ultra-Low[- ]Sulfur Diesel"
+AMOUNT = r"[+-]?\d+(?:\.\d+)?"
+# Every line Tables A, B and C may contain, so an unfamiliar row is never assumed harmless.
+DIESEL_TABLES = {
+    "A": ([rf"{DIESEL} Oil \d+(?:\.\d+)? (?:{AMOUNT}|NIL)(?: (?:{AMOUNT}|NIL|N/A))?"],
+          [r"Petroleum Product Benchmark Forward(?: Winter)?", r"Price Averaging \(\+/-\)(?: Blending)?"]),
+    "B": ([rf"{DIESEL} Minimum Self-Service and Full-Service {AMOUNT}", rf"{DIESEL} Maximum Self-Service {AMOUNT}"],
+          [r"Credit Card Fee Retail Mark-up Adjustment"]),
+    "C": ([rf"{DIESEL} {AMOUNT}"], [r"Clean Fuel Regulations \(CFR\) Adjustor"]),
+}
+TABLE_FURNITURE = [r"\(cents per litre\)", r"Document: ?\d+", r"- ?\d+ ?-"]
+
+
 def diesel_only_decision(text):
-    """True when Tables A, B and C are all readable and prescribe diesel, not gasoline."""
-    parts = re.split(r"^\s*TABLE\s+[“\"]([ABC])[”\"]\s*$", text, flags=re.M)
-    if parts[1::2] != ["A", "B", "C"] or re.search(r"gasoline", "".join(parts[2::2]), re.I):
+    """True when Tables A, B and C hold every expected diesel row and nothing unrecognized."""
+    parts = re.split(r"^\s*TABLE\s+[“\"](\w)[”\"]\s*$", text.split("DATED at", 1)[0], flags=re.M)
+    if "DATED at" not in text or parts[1::2] != list(DIESEL_TABLES):
         return False
-    diesel = r"^\s*Ultra-Low[- ]Sulfur Diesel"
-    # A benchmark is unsigned and comes first; a signed forward correction cannot stand in for it.
-    rows = (diesel + r"(?: Oil)?\s+\d+(?:\.\d+)?\s", diesel + r"\D*\s" + NUM, diesel + r"\s+" + NUM)
-    return all(re.search(row, table, re.M | re.I) for row, table in zip(rows, parts[2::2]))
+    for (rows, headings), table in zip(DIESEL_TABLES.values(), parts[2::2]):
+        lines = [" ".join(line.split()) for line in table.splitlines() if line.strip()]
+        unmatched = [line for line in lines
+                     if not any(re.fullmatch(known, line) for known in headings + TABLE_FURNITURE)]
+        if len(unmatched) != len(rows) or not all(re.fullmatch(row, line) for row, line in zip(rows, unmatched)):
+            return False
+    return True
 
 
 def carry_unreadable_schedule(text, effective, previous, previous_is_adjacent):
@@ -107,8 +123,11 @@ def carry_unreadable_schedule(text, effective, previous, previous_is_adjacent):
     extracted. Gasoline prices stand only if the readable decision reprices diesel
     alone and the standing components still produce the same prices on this date.
     """
-    if re.search(r"^\s*Zone\s+\d|Unleaded|PRICE SCHEDULE", text, re.M | re.I) or not diesel_only_decision(text):
+    schedule, decision, _ = text.partition("DECISION AND ORDER")
+    if schedule.strip() or not decision or not diesel_only_decision(text):
         raise ValueError("Expected six regular gasoline zone rows")
+    if effective.weekday() == 4:
+        raise ValueError("A regular Friday order must set gasoline prices")
     if previous is None:
         raise ValueError("A partial order needs the preceding gasoline order")
     if not previous_is_adjacent:
@@ -155,7 +174,7 @@ def parse_order(text, effective, source_url, previous=None, *, allow_decision_da
     if not zones:
         zones = carry_unreadable_schedule(text, effective, previous, previous_is_adjacent)
         warnings.append("Schedule A has no readable text. Tables A, B and C reprice diesel only, so "
-                        f"gasoline prices stand from the {previous['date']} order.")
+                        f"gasoline prices are carried from the preceding {previous['date']} order.")
     if len(zones) != 6:
         raise ValueError("Expected six regular gasoline zone rows")
     benchmark = re.search(r"Regular Gasoline\s*\(Grade 1\)\s*" + NUM

@@ -1,5 +1,6 @@
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "engine"))
 
 import json
@@ -8,6 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import hosted_refresh
 import ns_gas
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal as D
@@ -162,6 +164,41 @@ class UnreadableScheduleRefreshTests(unittest.TestCase):
                                          date(2026, 12, 15), date(2026, 12, 18))
         self.assertEqual([o["gasoline_setting"] for o in orders], [True, False, True])
         self.assertEqual((forecast["prior_date"], forecast["anchor_date"]), (date(2026, 12, 4), date(2026, 12, 11)))
+
+    def test_both_failure_phases_publish_an_estimate_through_the_hosted_refresh(self):
+        fixtures = Path(__file__).parent / "fixtures/orders"
+        racks = {date(2026, 12, 4) + timedelta(days=i): D("120") for i in range(14)}
+        for as_of, current, setting in ((date(2026, 12, 9), date(2026, 12, 8), "2026-12-04"),
+                                        (date(2026, 12, 15), date(2026, 12, 11), "2026-12-11")):
+            now = datetime(as_of.year, as_of.month, as_of.day, 22, tzinfo=timezone.utc)
+            days = [date(2026, 11, 27), date(2026, 12, 4), date(2026, 12, 8), date(2026, 12, 11)]
+            published = {d: v for d, v in racks.items() if d < as_of and d.weekday() < 5}
+            published.update({date(2026, 11, 27) + timedelta(days=i): D("120") for i in (0, 3, 4, 5, 6)})
+
+            def text(path, current=current):
+                day = current if path.name == "order-current.pdf" else date.fromisoformat(path.stem)
+                if day == date(2026, 11, 27):  # One synthetic earlier setting completes the first window.
+                    return ((fixtures / "2026-12-04.txt").read_text().replace("December 4", "November 27"))
+                return (fixtures / f"{day}.txt").read_text()
+
+            def build(*, now, frozen_evaluation):
+                base = "/sites/default/files/"
+                (ns_gas.SOURCES / "historical-prices.html").write_text("".join(
+                    f'<a href="{base}{d}.pdf">{d:%B} {d.day}, {d.year}</a>' for d in days if d < current))
+                (ns_gas.SOURCES / "prices.html").write_text(
+                    f'{current:%A}, {current:%B} {current.day}, {current.year}'
+                    f'<a href="{base}documents/gas/gasprice.pdf?1">current</a>')
+                with patch.object(ns_gas, "pdf_text", side_effect=text), \
+                     patch.object(ns_gas, "load_racks", return_value=(published, {"dates": sorted(published)})):
+                    return ns_gas.build_snapshot({}, [], as_of, now=now, frozen_evaluation=frozen_evaluation)
+
+            with self.subTest(current), tempfile.TemporaryDirectory() as directory:
+                payload = hosted_refresh.refresh_public(Path(directory) / "cache", Path(directory) / "data",
+                                                        now=now, refresh_func=build)
+                self.assertEqual(payload["status"], "ok")
+                self.assertEqual(payload["current"]["date"], str(current))
+                self.assertEqual(payload["current"]["gasoline_setting_date"], setting)
+                self.assertEqual(payload["watch"]["anchor_date"], setting)
 
     def test_it_stays_rejected_behind_an_order_that_could_not_be_read(self):
         real = pricing.parse_order

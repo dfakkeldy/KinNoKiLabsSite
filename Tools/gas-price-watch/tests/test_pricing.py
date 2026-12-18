@@ -98,13 +98,31 @@ class PricingTests(unittest.TestCase):
     def test_unreadable_schedule_is_rejected_unless_the_order_is_provably_diesel_only(self):
         text = (SOURCES / "orders/2026-12-08.txt").read_text()
         gasoline = (SOURCES / "orders/2026-12-11.txt").read_text()
+        def edit(old, new):
+            self.assertEqual(text.count(old), 1, old)
+            return text.replace(old, new), None
+
+        table_b, table_c, dated = "TABLE “B”", "TABLE “C”", "DATED at"
+        schedule_row = " 120.00 0.0 15.5 135.50 163.2 166.2 163.2 999.9\n"
         cases = {
             "gasoline order": (gasoline[gasoline.index("DECISION AND ORDER"):], date(2026, 12, 11)),
-            "gasoline credit-card row": (text.replace('TABLE “C”', ' Gasoline Maximum Self-Service  +0.6\n TABLE “C”'), None),
-            "missing Table B": (text.replace('TABLE “B”', ""), None),
-            "no diesel benchmark": (text.replace("132.89", ""), None),
+            "gasoline credit-card row": edit(table_c, "Gasoline Maximum Self-Service  +0.6\n" + table_c),
+            "gasoline row without its name": edit(table_b, "Regular (Grade 1)  95.00  -1.60\n" + table_b),
+            "misspelled gasoline row": edit(table_b, "Regular Gasolne (Grade 1)  95.00  -1.60\n" + table_b),
+            "row whose label is outlined": edit(table_b, "95.00  -1.60\n" + table_b),
+            "unknown clean-fuel row": edit(dated, "Motor Fuel  +10.05\n" + dated),
+            "extra table": edit(dated, "TABLE “D”\n Regular Fuel Margin  +2.0\n" + dated),
+            "missing Table B": edit(table_b, ""),
+            "no diesel benchmark": edit("132.89", ""),
+            "no forward or winter values": edit("-3.20            +5.71", ""),
+            "no maximum diesel row": edit("Ultra-Low-Sulfur Diesel Maximum Self-Service", ""),
+            "no diesel clean-fuel value": edit("+11.13", ""),
+            "undated decision": edit(dated, "Given at"),
             "partly readable schedule": ("            Zone 1\n" + text, None),
-            "one readable gasoline row": (" Regular Unleaded 111.89 0.0 15.5 127.39 154.0 157.0 154.0 999.9\n" + text, None),
+            "one readable gasoline row": (" Regular Unleaded" + schedule_row + text, None),
+            "schedule row whose label is outlined": (schedule_row + text, None),
+            "readable diesel schedule row": (" Ultra-low Sulfur Diesel" + schedule_row + text, None),
+            "regular Friday order": (text.replace("Tuesday, December 8,", "Friday, December 11,"), date(2026, 12, 11)),
         }
         for name, (changed, effective) in cases.items():
             with self.subTest(name), self.assertRaises(ValueError):
