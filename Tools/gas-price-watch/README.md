@@ -24,7 +24,7 @@ The engine reads the real issuance clock after downloading. The public `checked_
 
 ### Orders whose Schedule A has no text
 
-The Board's 2026-12-08 diesel interrupter draws Schedule A as outlines, so `pdftotext` returns a blank first page. A person can read it, and its six regular gasoline rows equal the 2026-12-04 order. Such an order is accepted only when nothing precedes the decision, it is not a regular Friday order, every line in Tables A, B and C is a known heading or an expected diesel row, the preceding order was itself verified, and the standing gasoline components still reproduce the standing prices under the policy on the new date. The order then carries those gasoline prices with a source warning and never counts as a gasoline setting. Any other missing or partial schedule stays rejected, and a rejected order inside the input windows still withholds the estimate. The refresh log names each rejected order and each formula mismatch.
+The Board's 2026-12-08 diesel interrupter draws Schedule A as outlines, so `pdftotext` returns a blank first page. A person can read it, and its six regular gasoline rows equal the 2026-12-04 order. Such an order is accepted only when nothing precedes the decision, it is not a regular Friday order, every line from Table A to the end is known text or an expected diesel row, the preceding order is from the same pricing week with no unread order between them, and the standing gasoline components still reproduce the standing prices under the policy on both dates. The order then carries those gasoline prices with a source warning and never counts as a gasoline setting. Any other missing or partial schedule stays rejected, and a rejected order inside the input windows still withholds the estimate. The refresh log names each rejected order and each formula mismatch.
 
 ## Frozen model and retrospective evidence
 
@@ -56,7 +56,7 @@ An injected callback accepts `now` and `frozen_evaluation` keyword arguments and
 python3 -m unittest discover -s Tools/gas-price-watch/tests
 ```
 
-The suite contains 137 tests: 99 ported engine tests, 31 hosted-wrapper or frozen-model tests, and 7 tests for orders whose schedule has no text. Tests cover policy dates, holidays, leakage, missing quotes, projections, watch outcomes, time zones, frozen parameters, public field filtering, error fallback, unique event counts and immutable record conflicts. All mutations and issuance use temporary directories. Tests do not download sources or touch an existing private ledger.
+The suite contains 138 tests: 99 ported engine tests, 31 hosted-wrapper or frozen-model tests, and 8 tests for orders whose schedule has no text. Tests cover policy dates, holidays, leakage, missing quotes, projections, watch outcomes, time zones, frozen parameters, public field filtering, error fallback, unique event counts and immutable record conflicts. All mutations and issuance use temporary directories. Tests do not download sources or touch an existing private ledger.
 
 Ten of the original 109 tests are intentionally omitted: five report-interface tests for the old local HTML report, and five integration tests requiring downloaded vendor XLSX or HTML archives. Synthetic XLSX and HTML fixtures retain parser and validation coverage. The public page has its separate frontend tests; live source integration is a separate verification step.
 

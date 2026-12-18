@@ -137,7 +137,8 @@ class UnreadableScheduleRefreshTests(unittest.TestCase):
 
         def text(path):
             day = days[-1] if path.name == "order-current.pdf" else path.stem
-            return (fixtures / f"{day}.txt").read_text()
+            path = fixtures / f"{day}.txt"
+            return path.read_text() if path.exists() else ""
 
         with patch.object(ns_gas, "pdf_text", side_effect=text):
             return ns_gas.load_orders(entries[:-1], entries[-1])
@@ -201,16 +202,22 @@ class UnreadableScheduleRefreshTests(unittest.TestCase):
                 self.assertEqual(payload["watch"]["anchor_date"], setting)
 
     def test_it_stays_rejected_behind_an_order_that_could_not_be_read(self):
+        # An unread order later in the same week could have set gasoline prices.
         real = pricing.parse_order
 
-        def fail_december_4(text, day, *args, **kwargs):
-            if day == date(2026, 12, 4):
+        def fail_december_7(text, day, *args, **kwargs):
+            if day == date(2026, 12, 7):
                 raise ValueError("unreadable gasoline order")
             return real(text, day, *args, **kwargs)
 
-        with patch.object(ns_gas.pricing, "parse_order", side_effect=fail_december_4):
-            _, rejected, _ = self.load("2026-10-09", "2026-12-04", "2026-12-08")
-        self.assertEqual([r["date"] for r in rejected], [date(2026, 12, 4), date(2026, 12, 8)])
+        with patch.object(ns_gas.pricing, "parse_order", side_effect=fail_december_7):
+            _, rejected, _ = self.load("2026-12-04", "2026-12-07", "2026-12-08")
+        self.assertEqual([r["date"] for r in rejected], [date(2026, 12, 7), date(2026, 12, 8)])
+        self.assertIn("unresolved order", rejected[1]["reason"])
+
+    def test_it_is_rejected_when_the_archive_omits_the_friday_order(self):
+        _, rejected, _ = self.load("2026-10-09", "2026-12-08")
+        self.assertEqual([r["date"] for r in rejected], [date(2026, 12, 8)])
 
 
 if __name__ == "__main__":

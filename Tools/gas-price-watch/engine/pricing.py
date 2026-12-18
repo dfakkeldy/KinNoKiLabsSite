@@ -99,16 +99,18 @@ DIESEL_TABLES = {
           [r"Credit Card Fee Retail Mark-up Adjustment"]),
     "C": ([rf"{DIESEL} {AMOUNT}"], [r"Clean Fuel Regulations \(CFR\) Adjustor"]),
 }
+SIGNATURE = ([r"Halifax, Nova Scotia, this \d+\w* day of [A-Z][a-z]+,? \d{4}\.?"], [r"Clerk of the Board"])
 TABLE_FURNITURE = [r"\(cents per litre\)", r"Document: ?\d+", r"- ?\d+ ?-"]
 
 
 def diesel_only_decision(text):
-    """True when Tables A, B and C hold every expected diesel row and nothing unrecognized."""
-    parts = re.split(r"^\s*TABLE\s+[“\"](\w)[”\"]\s*$", text.split("DATED at", 1)[0], flags=re.M)
-    if "DATED at" not in text or parts[1::2] != list(DIESEL_TABLES):
+    """True when Tables A, B and C and the signature hold every expected line and nothing else."""
+    tables, _, signature = text.partition("DATED at")
+    parts = re.split(r"^\s*TABLE\s+[“\"](\w)[”\"]\s*$", tables, flags=re.M)
+    if parts[1::2] != list(DIESEL_TABLES):
         return False
-    for (rows, headings), table in zip(DIESEL_TABLES.values(), parts[2::2]):
-        lines = [" ".join(line.split()) for line in table.splitlines() if line.strip()]
+    for (rows, headings), block in zip([*DIESEL_TABLES.values(), SIGNATURE], [*parts[2::2], signature]):
+        lines = [" ".join(line.split()) for line in block.splitlines() if line.strip()]
         unmatched = [line for line in lines
                      if not any(re.fullmatch(known, line) for known in headings + TABLE_FURNITURE)]
         if len(unmatched) != len(rows) or not all(re.fullmatch(row, line) for row, line in zip(rows, unmatched)):
@@ -132,7 +134,11 @@ def carry_unreadable_schedule(text, effective, previous, previous_is_adjacent):
         raise ValueError("A partial order needs the preceding gasoline order")
     if not previous_is_adjacent:
         raise ValueError("Gasoline prices cannot be carried across an unresolved order")
-    if audit_order(dict(previous, date=effective)):
+    # A missing archive entry leaves no rejected order, so also require this week's Friday setting.
+    last_friday = effective - timedelta(days=(effective.weekday() - 4) % 7)
+    if not last_friday <= previous["date"] < effective:
+        raise ValueError("The Friday gasoline order for this week is missing")
+    if audit_order(previous) or audit_order(dict(previous, date=effective)):
         raise ValueError("The preceding gasoline prices no longer match the policy on this date")
     return [dict(zone) for zone in previous["zones"]]
 
@@ -179,6 +185,8 @@ def parse_order(text, effective, source_url, previous=None, *, allow_decision_da
         raise ValueError("Expected six regular gasoline zone rows")
     benchmark = re.search(r"Regular Gasoline\s*\(Grade 1\)\s*" + NUM
                           + r"\s+([+-]?\d+(?:\.\d+)?|NIL)", text, re.I)
+    if benchmark and not rows:
+        raise ValueError("A gasoline benchmark cannot accompany carried gasoline prices")
     if benchmark:
         minimum = re.findall(r"^\s*Gasoline Minimum Self-Service and Full-Service\s*" + NUM, text, re.M)
         maximum = re.findall(r"^\s*Gasoline Maximum Self-Service\s*" + NUM, text, re.M)

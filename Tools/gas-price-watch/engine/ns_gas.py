@@ -304,7 +304,8 @@ def build_snapshot(manifest, fetch_errors, today, now=None, *, frozen_evaluation
         raise ValueError("The Board page contains a future-effective order")
     orders, rejected, arithmetic = load_orders(entries, current)
     if not orders or orders[-1]["date"] != current["date"]:
-        raise ValueError("The current official order could not be verified")
+        reason = next((f": {x['date']}: {x['reason']}" for x in rejected if x["date"] == current["date"]), "")
+        raise ValueError("The current official order could not be verified" + reason)
     # Legacy feeds are diagnostics only and cannot block the E10 model.
     legacy_errors = []
     try:

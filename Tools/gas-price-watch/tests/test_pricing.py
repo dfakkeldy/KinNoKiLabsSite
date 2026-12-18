@@ -105,7 +105,8 @@ class PricingTests(unittest.TestCase):
         table_b, table_c, dated = "TABLE “B”", "TABLE “C”", "DATED at"
         schedule_row = " 120.00 0.0 15.5 135.50 163.2 166.2 163.2 999.9\n"
         cases = {
-            "gasoline order": (gasoline[gasoline.index("DECISION AND ORDER"):], date(2026, 12, 11)),
+            "gasoline order": (gasoline[gasoline.index("DECISION AND ORDER"):]
+                               .replace("Friday, December 11,", "Tuesday, December 8,"), None),
             "gasoline credit-card row": edit(table_c, "Gasoline Maximum Self-Service  +0.6\n" + table_c),
             "gasoline row without its name": edit(table_b, "Regular (Grade 1)  95.00  -1.60\n" + table_b),
             "misspelled gasoline row": edit(table_b, "Regular Gasolne (Grade 1)  95.00  -1.60\n" + table_b),
@@ -117,6 +118,9 @@ class PricingTests(unittest.TestCase):
             "no forward or winter values": edit("-3.20            +5.71", ""),
             "no maximum diesel row": edit("Ultra-Low-Sulfur Diesel Maximum Self-Service", ""),
             "no diesel clean-fuel value": edit("+11.13", ""),
+            "table after the signature": (text + "\n TABLE “D”\n Gasoline Margin +2.0\n", None),
+            "schedule after the signature": (text + "\n Ultra-low Sulfur Diesel" + schedule_row, None),
+            "gasoline benchmark before the tables": edit("TABLE “A”", "Regular Gasoline (Grade 1) 90.08 -1.60\n TABLE “A”"),
             "undated decision": edit(dated, "Given at"),
             "partly readable schedule": ("            Zone 1\n" + text, None),
             "one readable gasoline row": (" Regular Unleaded" + schedule_row + text, None),
@@ -134,10 +138,13 @@ class PricingTests(unittest.TestCase):
             pricing.parse_order(text, date(2026, 12, 8), "partial")
         with self.assertRaisesRegex(ValueError, "unresolved order"):
             self._unreadable_schedule_order(previous_is_adjacent=False)
+        for day in (date(2026, 11, 27), date(2026, 12, 11)):
+            with self.assertRaisesRegex(ValueError, "Friday gasoline order for this week"):
+                self._unreadable_schedule_order(prior=dict(date=day))
         # Federal excise returns on 2027-02-01, so gasoline moves without a gasoline table.
         after_tax_change = text.replace("December 8,", "February 2,").replace("2026:", "2027:")
         with self.assertRaisesRegex(ValueError, "no longer match"):
-            self._unreadable_schedule_order(after_tax_change, date(2027, 2, 2))
+            self._unreadable_schedule_order(after_tax_change, date(2027, 2, 2), prior=dict(date=date(2027, 1, 29)))
 
     def test_archive_date_mismatch_rejected(self):
         with self.assertRaises(ValueError):
