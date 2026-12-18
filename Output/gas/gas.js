@@ -75,6 +75,19 @@ export function mountGasWatch(root, { document = root.ownerDocument, window = gl
   let data = null; let source = 'none'; let zone = 6; let busy = false; let lastFetch = now().getTime(); let lastReason;
   let comparisonIssue = 'first'; let componentsOpen = null;
   function selected(zones) { return zones?.find((price) => price.zone === zone); }
+  function priceRange(price, estimated = false) {
+    const range = el('div', 'gas-range');
+    const minimum = el('div');
+    // The separator stays with the words before it when the label wraps.
+    const unit = el('p', 'gas-price-unit');
+    unit.append(el('span', 'gas-nowrap', estimated ? 'Estimated minimum ·' : 'Minimum ·'), el('span', '', ' CAD per litre'));
+    minimum.append(el('p', estimated ? 'gas-price gas-estimate-price' : 'gas-price gas-current-price', formatPrice(price.minimum)), unit);
+    const maximum = el('p', 'gas-price-maximum');
+    maximum.append(el('span', 'gas-price-unit', estimated ? 'Estimated maximum ' : 'Maximum '),
+      el('span', 'gas-maximum-value', `${formatPrice(price.maximum)} / L`));
+    range.append(minimum, maximum);
+    return range;
+  }
   function currentCard(view) {
     const card = el('article', 'gas-card');
     const top = el('div', 'gas-card-top');
@@ -84,8 +97,7 @@ export function mountGasWatch(root, { document = root.ownerDocument, window = gl
       card.append(el('p', 'gas-empty', 'Official price unavailable'), el('p', 'gas-card-note', 'Use the Board source to check the latest official order.'), link('Official prices and zone map', BOARD_URL));
       return card;
     }
-    card.append(el('p', 'gas-price gas-current-price', formatPrice(price.minimum)), el('p', 'gas-price-unit', 'Minimum · CAD per litre'),
-      el('p', 'gas-price-maximum', `Maximum ${formatPrice(price.maximum)} / L`), el('p', 'gas-card-note', 'Regular gasoline · self-service'),
+    card.append(priceRange(price), el('p', 'gas-card-note', 'Regular gasoline · self-service'),
       el('p', 'gas-card-note', `Official order effective ${formatDate(view.current.date)} at 12:01 a.m. Atlantic.`), link('Read the official order', view.current.source_url));
     const components = el('dl', 'gas-components');
     for (const [key, label] of [['benchmark', 'Benchmark'], ['forward', 'Forward correction'], ['clean_fuel', 'Clean fuel adjustment'], ['credit_card', 'Credit card adjustment']]) {
@@ -121,13 +133,18 @@ export function mountGasWatch(root, { document = root.ownerDocument, window = gl
     const current = selected(view.current.zones);
     const change = Number((decimal(price.minimum) - decimal(current.minimum)).toFixed(1));
     const movement = change < 0 ? `Down ${formatCents(String(-change))}` : change > 0 ? `Up ${formatCents(String(change))}` : 'No change';
-    // The movement against today's official minimum is the card's second
-    // read, set straight under the estimate it qualifies.
-    card.append(el('p', 'gas-price gas-estimate-price', formatPrice(price.minimum)), el('p', 'gas-price-unit', 'Estimated minimum · CAD per litre'),
-      el('p', 'gas-change', `${movement} from the official minimum`, { 'data-direction': change < 0 ? 'down' : change > 0 ? 'up' : 'flat' }),
-      el('p', 'gas-price-maximum', `Estimated maximum ${formatPrice(price.maximum)} / L`),
+    const direction = el('p', 'gas-change', null, { 'data-direction': change < 0 ? 'down' : change > 0 ? 'up' : 'flat' });
+    direction.append(el('strong', '', movement), el('span', '', ' from the official minimum'));
+    const coverage = el('p', 'gas-coverage');
+    if (estimate.total_quotes === 5) {
+      const strip = el('span', 'gas-quotes', null, { 'aria-hidden': 'true' });
+      for (let i = 0; i < estimate.total_quotes; i++) strip.append(el('span', i < estimate.observed_quotes ? 'observed' : ''));
+      coverage.append(strip);
+    }
+    coverage.append(el('span', '', `${estimate.observed_quotes} of ${estimate.total_quotes} weekday quotes observed · ${estimate.projected_quotes} assumed unchanged`));
+    card.append(priceRange(price, true), direction,
       el('p', 'gas-card-note', `For ${formatDate(estimate.date)} · ${modeLabels[estimate.mode]}`),
-      el('p', 'gas-coverage', `${estimate.observed_quotes} of ${estimate.total_quotes} weekday quotes observed · ${estimate.projected_quotes} assumed unchanged`),
+      coverage,
       el('p', 'gas-card-note', `Latest real quote ${formatDate(estimate.latest_quote_date)}. Issued ${formatTimestamp(estimate.issued_at)}.`));
     if (estimate.error_reference !== null) card.append(el('p', 'gas-card-note', `Historical absolute-error reference ±${formatCents(estimate.error_reference)}. This retrospective reference offers no confidence guarantee.`));
     if (estimate.outside_training_features.length) {
@@ -296,13 +313,19 @@ export function mountGasWatch(root, { document = root.ownerDocument, window = gl
       seen.add(url); const li = el('li'); li.append(link(item.name, url)); list.append(li);
     }
     if (!seen.has(BOARD_URL)) { const li = el('li'); li.append(link('Nova Scotia Energy Board prices and zone map', BOARD_URL)); list.append(li); }
-    node.append(list, el('p', 'gas-section-note', 'The hosted updater checks sources hourly. This page checks the public feed every five minutes while open. Estimates and watch are hidden after a source check is three hours old, at the Friday setting time, or when a fresh official anchor is missing. Dates and times use Atlantic time.'));
+    node.append(list, el('p', 'gas-section-note', 'The hosted updater checks sources several times a day, often hours apart. This page checks the public feed every five minutes while open. Estimates and watch are hidden after a source check is three hours old, at the Friday setting time, or when a fresh official anchor is missing. Dates and times use Atlantic time.'));
     return node;
   }
   function render() {
     const at = now(); const view = assessSnapshot(data, at); lastReason = view.reason;
     const feedLabel = source === 'bootstrap' ? 'Live feed unavailable. Using a saved snapshot. ' : source === 'last_received' ? 'Live feed unavailable. Using the last received snapshot. ' : '';
-    feedStatus.textContent = `${feedLabel}${view.reason ? messages[view.reason] : 'Source check is current.'}${view.checkedAt ? ` Last checked ${formatTimestamp(view.checkedAt)}.` : ''}`;
+    feedStatus.replaceChildren(el('strong', '', `${feedLabel}${view.reason ? messages[view.reason] : 'Source check is current.'}`));
+    if (view.checkedAt) {
+      // The clock time stays on one line beside the button.
+      const [, day, time] = formatTimestamp(view.checkedAt).match(/^(.*?)(\d{1,2}:\d{2}.*)$/);
+      const checked = el('span', '', ` Last checked ${day}`);
+      checked.append(el('span', 'gas-nowrap', `${time}.`)); feedStatus.append(checked);
+    }
     feedStatus.setAttribute('data-state', view.reason || source !== 'live' ? 'withheld' : 'fresh');
     const summary = el('section', 'gas-summary', null, { 'aria-label': `Zone ${zone} regular self-service gasoline prices` });
     const prices = el('div', 'gas-price-grid'); prices.append(currentCard(view), estimateCard(view));
