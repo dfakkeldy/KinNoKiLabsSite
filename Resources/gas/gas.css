@@ -4,8 +4,6 @@
    clear 4.5:1 on --surface and --bg in their theme. */
 .page-gas { --gas-low: #85b5ff; }
 [data-theme="light"] .page-gas { --gas-low: #165fb9; }
-.gas-skip { position: fixed; inset: 8px auto auto 8px; z-index: 101; padding: 12px 18px; background: var(--surface); color: var(--text); transform: translateY(-150%); }
-.gas-skip:focus { transform: none; }
 .gas-page { padding-top: clamp(40px, 6vw, 72px); }
 .gas-app { display: grid; gap: 32px; }
 .gas-toolbar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px; }

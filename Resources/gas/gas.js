@@ -296,7 +296,7 @@ export function mountGasWatch(root, { document = root.ownerDocument, window = gl
       seen.add(url); const li = el('li'); li.append(link(item.name, url)); list.append(li);
     }
     if (!seen.has(BOARD_URL)) { const li = el('li'); li.append(link('Nova Scotia Energy Board prices and zone map', BOARD_URL)); list.append(li); }
-    node.append(list, el('p', 'gas-section-note', 'The hosted updater checks sources hourly. This page checks the public feed every five minutes while open. Estimates and watch are hidden after a source check is three hours old, at the Friday setting time, or when a fresh official anchor is missing. Dates and times use Atlantic time.'));
+    node.append(list, el('p', 'gas-section-note', 'The hosted updater checks sources several times a day, often hours apart. This page checks the public feed every five minutes while open. Estimates and watch are hidden after a source check is three hours old, at the Friday setting time, or when a fresh official anchor is missing. Dates and times use Atlantic time.'));
     return node;
   }
   function render() {
