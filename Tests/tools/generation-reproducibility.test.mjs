@@ -89,7 +89,7 @@ test('generation preflight uses Git dates, ignores later Tools-only commits for 
     git(fixture, ['init', '-q']);
     git(fixture, ['config', 'user.name', 'Test']);
     git(fixture, ['config', 'user.email', 'test@example.com']);
-    for (const name of ['Content/index.md', 'Content/apps/echo.md', 'Content/posts/index.md', 'Content/tenders/example.md']) {
+    for (const name of ['Content/index.md', 'Content/apps/echo.md', 'Content/posts/index.md']) {
       mkdirSync(dirname(join(fixture, name)), { recursive: true });
       writeFileSync(join(fixture, name), `# ${basename(name)}\n`);
     }
@@ -114,8 +114,8 @@ test('generation preflight uses Git dates, ignores later Tools-only commits for 
 
     assert.deepEqual(
       run(),
-      [expectedFeedEpoch, expectedFeedEpoch, expectedFeedEpoch, expectedFeedEpoch],
-      'preflight must provide RSS, apps-section, posts-section, and tenders-section dates',
+      [expectedFeedEpoch, expectedFeedEpoch, expectedFeedEpoch],
+      'preflight must provide RSS, apps-section, and posts-section dates',
     );
     assert.equal(existsSync(cache), false, 'stale Publish RSS cache must be removed');
     for (const file of contentFiles(join(fixture, 'Content'))) {
@@ -127,7 +127,7 @@ test('generation preflight uses Git dates, ignores later Tools-only commits for 
     utimesSync(join(fixture, 'Content/tools.md'), new Date('2040-01-01T00:00:00Z'), new Date('2040-01-01T00:00:00Z'));
     assert.deepEqual(
       run(),
-      [expectedFeedEpoch, expectedFeedEpoch, expectedFeedEpoch, expectedFeedEpoch],
+      [expectedFeedEpoch, expectedFeedEpoch, expectedFeedEpoch],
       'a repeat run must return the same generation dates',
     );
     assert.equal(
@@ -147,7 +147,7 @@ test('generation preflight fails before mutation for dirty or untracked Content'
         git(fixture, ['init', '-q']);
         git(fixture, ['config', 'user.name', 'Test']);
         git(fixture, ['config', 'user.email', 'test@example.com']);
-        for (const name of ['Content/index.md', 'Content/apps/echo.md', 'Content/posts/index.md', 'Content/tenders/example.md']) {
+        for (const name of ['Content/index.md', 'Content/apps/echo.md', 'Content/posts/index.md']) {
           mkdirSync(dirname(join(fixture, name)), { recursive: true });
           writeFileSync(join(fixture, name), `# ${basename(name)}\n`);
         }
@@ -218,7 +218,6 @@ test('generated sitemap last-modified dates come from each content file commit',
   const sectionRoutes = [
     { url: 'https://kinnokilabs.com/apps', source: 'Content/apps' },
     { url: 'https://kinnokilabs.com/posts', source: 'Content/posts' },
-    { url: 'https://kinnokilabs.com/tenders', source: 'Content/tenders' },
   ];
   for (const { url, source } of sectionRoutes) {
     const expected = halifaxCalendarDate(latestCommitEpoch([source]));
@@ -227,7 +226,7 @@ test('generated sitemap last-modified dates come from each content file commit',
 
   for (const file of contentFiles()) {
     const route = routeForContent(file);
-    if (route === null || route === 'apps' || route === 'posts' || route === 'tenders') continue;
+    if (route === null || route === 'apps' || route === 'posts') continue;
     const url = `https://kinnokilabs.com/${route}`;
     if (unlistedRoutes.has(route)) {
       assert.equal(entries.has(url), false, `${url} is unlisted and must stay out of the sitemap`);

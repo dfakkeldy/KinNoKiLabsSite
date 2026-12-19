@@ -99,15 +99,11 @@ a task branch and a PR instead.
 - Games, tools, and listening rooms keep all state in the browser
   (localStorage or IndexedDB). Nothing is uploaded.
 
-## Tender showcase (`Content/tenders/`)
+## Tender pages moved
 
-Hand-curated proof-of-work examples, not a live directory. Frontmatter holds
-verified source facts, and the H2 sections hold KinNoKi's analysis; keep the
-two separate. Links go only to the official procurement source; never
-redistribute tender documents. A current entry needs at least ten days before
-closing when first added. Recheck dates and addenda against the official
-notice, and update `checkedAt`, before each refresh. `make tender-pack`
-rebuilds the demo pack. Tenders stay out of the RSS feed.
+The tender examples live at https://fakkeldy.ca/tenders/
+since December 2026. `Resources/_redirects` sends every old `/tenders` address there.
+Don't add tender pages or tender services here.
 
 ## Agent work on GitHub
 
