@@ -1,0 +1,328 @@
+{
+  "anchor_date": "2026-12-18",
+  "anchor_supply": "96.67",
+  "as_of": "2026-12-22",
+  "assumptions": [
+    "Each unobserved weekday holds the latest real posted quote. Projected rows are explicitly marked.",
+    "Missing dates before the latest observed quote are errors, never projections.",
+    "New gasoline orders reset the anchor and the remaining averaging window.",
+    "Known taxes and margins apply on the target date; the latest retail adjustment is carried.",
+    "This is a conditional rolling estimate, not an exact unpublished Board calculation."
+  ],
+  "credit_card": "0.50",
+  "date": "2026-12-25",
+  "effective_at": "2026-12-25T04:01:00+00:00",
+  "forecast_basis": "combined supply subtotal, conditional on unchanged unobserved rack quotes",
+  "input_fingerprint": "502166c85ebca348062f8b53bd02e42e6d97577e8acab41d383a762075b85855",
+  "input_window_end": "2026-12-22",
+  "issued_at": "2026-12-22T19:18:03.862920+00:00",
+  "latest_change": "1.80",
+  "latest_quote_date": "2026-12-22",
+  "market_input_fingerprint": "594b3902da933813c1242e0f244408f9432e3a0998912a2a1ff416ea9eb4f013",
+  "mean_change": "3.24",
+  "model_parameters": {
+    "coefficients": [
+      "0.056657803305",
+      "0.572106697388",
+      "0.394488244385"
+    ],
+    "feature_bounds": {
+      "latest_change": [
+        "-9.90",
+        "9.70"
+      ],
+      "mean_change": [
+        "-9.14",
+        "8.60"
+      ]
+    },
+    "features": [
+      "intercept",
+      "period mean rack change",
+      "latest posted rack change"
+    ],
+    "fit_before": "2026-07-01",
+    "model_version": "halifax-e10-change-v2",
+    "training_count": 86,
+    "training_fingerprint": "657405dcc55ff1e2715f1956df98fea2d709fa938457aa7514e4a33808027573",
+    "training_first": "2025-01-17",
+    "training_last": "2026-06-26",
+    "units": "CAD cents per litre"
+  },
+  "model_version": "halifax-e10-rolling-v3",
+  "outside_training_features": [],
+  "previous_rack_window": {
+    "end": "2026-12-17",
+    "latest": "106.40",
+    "latest_date": "2026-12-17",
+    "mean": "104.88",
+    "observations": [
+      {
+        "date": "2026-12-11",
+        "price": "108.50"
+      },
+      {
+        "date": "2026-12-14",
+        "price": "103.70"
+      },
+      {
+        "date": "2026-12-15",
+        "price": "103.40"
+      },
+      {
+        "date": "2026-12-16",
+        "price": "102.40"
+      },
+      {
+        "date": "2026-12-17",
+        "price": "106.40"
+      }
+    ],
+    "start": "2026-12-11"
+  },
+  "prior_date": "2026-12-11",
+  "projection": {
+    "dates": [
+      "2026-12-23",
+      "2026-12-24"
+    ],
+    "method": "hold_last_real_quote",
+    "observed_count": 3,
+    "projected_count": 2,
+    "quote_date": "2026-12-22",
+    "quote_price": "108.20",
+    "total_count": 5
+  },
+  "provisional": true,
+  "rack_window": {
+    "end": "2026-12-24",
+    "latest": "108.20",
+    "latest_date": "2026-12-22",
+    "mean": "108.12",
+    "observations": [
+      {
+        "date": "2026-12-18",
+        "price": "108.30",
+        "projected": false
+      },
+      {
+        "date": "2026-12-21",
+        "price": "107.70",
+        "projected": false
+      },
+      {
+        "date": "2026-12-22",
+        "price": "108.20",
+        "projected": false
+      },
+      {
+        "date": "2026-12-23",
+        "price": "108.20",
+        "projected": true
+      },
+      {
+        "date": "2026-12-24",
+        "price": "108.20",
+        "projected": true
+      }
+    ],
+    "start": "2026-12-18"
+  },
+  "range_calibration_days_ahead": 3,
+  "range_calibration_quote_date": "2026-12-22",
+  "range_calibration_summary": {
+    "count": 58,
+    "direction_cases": 49,
+    "direction_correct": 38,
+    "mae": "2.42",
+    "max_error": "13.7",
+    "median": "1.50",
+    "over_five_cents": 7,
+    "over_ten_cents": 2,
+    "p90": "6.7",
+    "within_one_cent": 23
+  },
+  "range_description": "Earlier expanding-origin absolute-error reference at the actual quote lead time; not a confidence guarantee",
+  "range_half_width": "6.7",
+  "record_id": "2026-12-25/halifax-e10-rolling-v3-502166c85ebc.json",
+  "retrieved_sources": {
+    "order-current.pdf": {
+      "bytes": 346803,
+      "retrieved_at": "2026-12-22T19:18:03.861490+00:00",
+      "sha256": "1799f257242143de763b0da311d07b9a9679afeb88d8ab6cae9e186bf91f3522",
+      "url": "https://nserbt.ca/sites/default/files/documents/gas/gasprice.pdf?1797567301"
+    },
+    "rack/e10-2025.xlsx": {
+      "bytes": 43360,
+      "retrieved_at": "2026-10-16T03:44:02.048846+00:00",
+      "reused": true,
+      "sha256": "f2e790b1ece89109d2259a4f03a17ec192d289b1ee8dcea725916278387af182",
+      "url": "https://charting.kalibrate.com/WPPS/E10/Wholesale/DAILY/2025/E10_Wholesale_DAILY_2025.xlsx"
+    },
+    "rack/e10-2026.xlsx": {
+      "bytes": 39194,
+      "retrieved_at": "2026-12-22T19:18:02.592785+00:00",
+      "sha256": "a72e824d561de48d0c6b97d4329493aa93ee94a56d4001fa059b31941c486ca6",
+      "url": "https://charting.kalibrate.com/WPPS/E10/Wholesale/DAILY/2026/E10_Wholesale_DAILY_2026.xlsx"
+    },
+    "rack/nrcan-halifax.html": {
+      "bytes": 73681,
+      "retrieved_at": "2026-12-22T19:18:02.906834+00:00",
+      "sha256": "f07f35f04506de3138ade64a6cdbdd5b189f118ff83ca86fad7fa43c4b61c412",
+      "url": "https://www2.nrcan-rncan.gc.ca/eneene/sources/pripri/wholesale_bycity_e.cfm?productID=9&locationID=39&frequency=D"
+    }
+  },
+  "source_verification": {
+    "dates": [
+      "2026-10-26",
+      "2026-10-27",
+      "2026-10-28",
+      "2026-10-29",
+      "2026-10-30",
+      "2026-11-02",
+      "2026-11-03",
+      "2026-11-04",
+      "2026-11-05",
+      "2026-11-06",
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12",
+      "2026-11-13",
+      "2026-11-16",
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26",
+      "2026-11-27",
+      "2026-11-30",
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10",
+      "2026-12-11",
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-21",
+      "2026-12-22"
+    ],
+    "matched_count": 42
+  },
+  "supply_component": "99.29",
+  "training_fingerprint": "657405dcc55ff1e2715f1956df98fea2d709fa938457aa7514e4a33808027573",
+  "zones": [
+    {
+      "base_wholesale": "110.73",
+      "carbon": "0",
+      "credit_card": "0.50",
+      "excise": "0",
+      "hst": "0.14",
+      "maximum": "155.5",
+      "minimum": "152.6",
+      "provincial_tax": "15.5",
+      "retail_max": "9.7",
+      "retail_min": "7.1",
+      "supply_component": "99.29",
+      "transport": "0.6",
+      "wholesale": "126.23",
+      "wholesale_margin": "10.84",
+      "zone": 1
+    },
+    {
+      "base_wholesale": "111.23",
+      "carbon": "0",
+      "credit_card": "0.50",
+      "excise": "0",
+      "hst": "0.14",
+      "maximum": "156.1",
+      "minimum": "153.1",
+      "provincial_tax": "15.5",
+      "retail_max": "9.7",
+      "retail_min": "7.1",
+      "supply_component": "99.29",
+      "transport": "1.1",
+      "wholesale": "126.73",
+      "wholesale_margin": "10.84",
+      "zone": 2
+    },
+    {
+      "base_wholesale": "111.63",
+      "carbon": "0",
+      "credit_card": "0.50",
+      "excise": "0",
+      "hst": "0.14",
+      "maximum": "156.6",
+      "minimum": "153.6",
+      "provincial_tax": "15.5",
+      "retail_max": "9.7",
+      "retail_min": "7.1",
+      "supply_component": "99.29",
+      "transport": "1.5",
+      "wholesale": "127.13",
+      "wholesale_margin": "10.84",
+      "zone": 3
+    },
+    {
+      "base_wholesale": "111.73",
+      "carbon": "0",
+      "credit_card": "0.50",
+      "excise": "0",
+      "hst": "0.14",
+      "maximum": "156.7",
+      "minimum": "153.7",
+      "provincial_tax": "15.5",
+      "retail_max": "9.7",
+      "retail_min": "7.1",
+      "supply_component": "99.29",
+      "transport": "1.6",
+      "wholesale": "127.23",
+      "wholesale_margin": "10.84",
+      "zone": 4
+    },
+    {
+      "base_wholesale": "111.73",
+      "carbon": "0",
+      "credit_card": "0.50",
+      "excise": "0",
+      "hst": "0.14",
+      "maximum": "156.7",
+      "minimum": "153.7",
+      "provincial_tax": "15.5",
+      "retail_max": "9.7",
+      "retail_min": "7.1",
+      "supply_component": "99.29",
+      "transport": "1.6",
+      "wholesale": "127.23",
+      "wholesale_margin": "10.84",
+      "zone": 5
+    },
+    {
+      "base_wholesale": "112.43",
+      "carbon": "0",
+      "credit_card": "0.50",
+      "excise": "0",
+      "hst": "0.14",
+      "maximum": "157.5",
+      "minimum": "154.5",
+      "provincial_tax": "15.5",
+      "retail_max": "9.7",
+      "retail_min": "7.1",
+      "supply_component": "99.29",
+      "transport": "2.3",
+      "wholesale": "127.93",
+      "wholesale_margin": "10.84",
+      "zone": 6
+    }
+  ]
+}
