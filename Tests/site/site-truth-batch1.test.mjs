@@ -58,7 +58,7 @@ test('the tender pages are gone and their old addresses go to fakkeldy.ca', () =
   assert.match(redirects, /^\/tenders https:\/\/fakkeldy\.ca\/tenders\/ 301$/m);
   assert.match(redirects, /^\/tenders\/\* https:\/\/fakkeldy\.ca\/tenders\/ 301$/m);
   assert.doesNotMatch(sitemap, /\/tenders/);
-  for (const page of ['index.html', 'services/index.html', 'about/index.html', 'apps/index.html', '404.html']) {
+  for (const page of ['index.html', 'apps/index.html', '404.html']) {
     assert.doesNotMatch(read(`Output/${page}`), /href="\/tenders|Tender Starter|worked tender/i, page);
   }
 });
@@ -68,6 +68,7 @@ test('the other pages that moved redirect straight to fakkeldy.ca, and nothing h
   assert.equal(redirects, read('Resources/_redirects'));
   const moved = { services: 'services/', about: 'about/', gis: 'maps/', gas: 'gas/', fishing: 'fishing/' };
   for (const [old, page] of Object.entries(moved)) {
+    assert.ok(!existsSync(new URL(`../../Output/${old}`, import.meta.url)), `Output/${old} must not be published`);
     const splat = ['gas', 'fishing'].includes(old) ? ':splat' : '';
     assert.ok(redirects.includes(`\n/${old} https://fakkeldy.ca/${page} 301\n`), old);
     assert.ok(redirects.includes(`\n/${old}/* https://fakkeldy.ca/${page}${splat} 301\n`), `${old}/*`);
@@ -82,16 +83,6 @@ test('the other pages that moved redirect straight to fakkeldy.ca, and nothing h
 
 test('generated styles match the source CSS', () => {
   assert.equal(read('Output/styles.css'), read('Resources/styles.css'));
-});
-
-test('about and services name Dan, with no photo of him', () => {
-  const about = read('Output/about/index.html');
-  const services = read('Output/services/index.html');
-  assert.match(about, /I'm Dan Fakkeldy\. <strong[^>]*>KinNoKi Labs<\/strong> is my one-person studio/);
-  assert.match(services, /I'm Dan Fakkeldy\. I trace how the work actually moves/);
-  for (const html of [about, services]) {
-    assert.doesNotMatch(html, /<img[^>]*alt="[^"]*\b(Dan Fakkeldy|portrait|headshot)\b/i);
-  }
 });
 
 test('a top-level 404 page exists with site chrome, noindex, and no canonical', () => {

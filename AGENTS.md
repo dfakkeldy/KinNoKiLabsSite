@@ -14,7 +14,7 @@ make test-games      # Arcade Hall   (/games)
 make test-tools      # Web Tools     (/tools)
 make test-listen     # Echo Listening Room (/listen)
 make test-fiction    # Fiction Listening Room (/fiction); needs a generated Output/
-make test-gas-price-watch  # Gas Price Watch (/gas/); JS + Python suites
+make test-gas-price-watch  # Gas Price Watch (the hourly updater; the page is on fakkeldy.ca)
 ```
 
 `make publish` runs `git add -A`, commits, and pushes the current branch. Use
@@ -103,8 +103,6 @@ This site is the home of the iPhone apps. Since December 2026 Dan's other work
 lives at https://fakkeldy.ca: `/tenders/`, `/services/`, `/about/`, `/maps/`
 (was `/gis`), `/gas/` and `/fishing/`. `Resources/_redirects` sends every old
 address there, and that site's own tests check them all. Don't add those pages, or links to their old addresses, here.
-The old `/services`, `/about`, `/gis`, `/gas` and `/fishing` files stay for now
-so the move is easy to undo; nobody can reach them.
 
 The Gas Price Watch data still comes from this repository: the hourly workflow
 and `Tools/gas-price-watch/` stay here, and fakkeldy.ca reads the
