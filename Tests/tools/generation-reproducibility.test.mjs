@@ -21,8 +21,6 @@ const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 const preflightURL = new URL('../../Tools/prepare-deterministic-publish.mjs', import.meta.url);
 // Mirrors KinNoKiLabsSite.unlistedItemPaths: reachable pages kept out of the feed and sitemap.
 const unlistedRoutes = new Set(['apps/routey']);
-// Mirrors KinNoKiLabsSite.movedPagePaths: pages that redirect to fakkeldy.ca, kept out of the sitemap.
-const movedRoutes = new Set(['services', 'about', 'gis']);
 
 function git(cwd, args, env = {}) {
   return execFileSync('git', args, {
@@ -230,7 +228,7 @@ test('generated sitemap last-modified dates come from each content file commit',
     const route = routeForContent(file);
     if (route === null || route === 'apps' || route === 'posts') continue;
     const url = `https://kinnokilabs.com/${route}`;
-    if (unlistedRoutes.has(route) || movedRoutes.has(route)) {
+    if (unlistedRoutes.has(route)) {
       assert.equal(entries.has(url), false, `${url} is unlisted and must stay out of the sitemap`);
       continue;
     }

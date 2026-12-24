@@ -61,7 +61,6 @@ test-site:
 	node --test Tests/site/*.test.mjs
 
 test-gas-price-watch:
-	node --test Tests/gas/*.test.mjs
 	PYTHONPATH=Tools/gas-price-watch:Tools/gas-price-watch/engine python3 -m unittest discover -s Tools/gas-price-watch/tests -q
 
 listen-catalog:

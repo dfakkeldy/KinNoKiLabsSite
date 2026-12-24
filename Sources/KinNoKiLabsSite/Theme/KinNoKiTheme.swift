@@ -86,7 +86,6 @@ private struct KinNoKiHTMLFactory: HTMLFactory {
         let main: Node<HTML.BodyContext>
         let active = navSection(for: page.path.string)
         let isTaxSale = page.path.string == "taxsale"
-        let isGIS = page.path.string == "gis"
         let isShakespeare = page.path.string == "shakespeare" || page.path.string.hasPrefix("shakespeare/")
         let toolsHead = page.path.string == "tools" || page.path.string.hasPrefix("tools/")
         switch page.path.string {
@@ -109,8 +108,6 @@ private struct KinNoKiHTMLFactory: HTMLFactory {
         case "tools/unit-converter": main = toolsMain(page: "unit-converter")
         case "tools/click-counter":   main = toolsMain(page: "click-counter")
         case "tools/passphrase":     main = toolsMain(page: "passphrase")
-        case "services":          main = servicesMain()
-        case "gis":               main = gisCaseStudyMain()
         case "shakespeare":       main = shakespeareCollectionMain()
         case "shakespeare/merchant-of-venice":
             main = shakespeareMerchantMain()
@@ -118,7 +115,6 @@ private struct KinNoKiHTMLFactory: HTMLFactory {
             main = shakespeareMidsummerMain()
         case "learn":             main = learnMain()
         case "taxsale":           main = taxSaleHubMain()
-        case "about":             main = aboutMain()
         case "support":           main = supportMain()
         default:                  main = proseMain(page)
         }
@@ -126,7 +122,7 @@ private struct KinNoKiHTMLFactory: HTMLFactory {
             .lang(context.site.language),
             siteHead(for: page, context: context, toolsHead: toolsHead, shakespeareHead: isShakespeare),
             .body(
-                .class(isTaxSale ? "page-page page-tax-sale" : isGIS ? "page-page page-gis" : isShakespeare ? "page-page page-shakespeare" : "page-page"),
+                .class(isTaxSale ? "page-page page-tax-sale" : isShakespeare ? "page-page page-shakespeare" : "page-page"),
                 siteHeader(active: active),
                 main,
                 siteFooter()
@@ -2041,322 +2037,6 @@ private func appsMain() -> Node<HTML.BodyContext> {
         <div><dt><span class="status-chip">Live browser map</span></dt><dd>Open it in any browser.</dd></div>
       </dl>
       <p class="page-footnote"><a class="row-link" href="https://fakkeldy.ca/maps/">My maps since 2013: the field work behind NS Marks The Spot \(svgArrow)</a></p>
-    </main>
-    """)
-}
-
-private func servicesMain() -> Node<HTML.BodyContext> {
-    return .raw("""
-    <main id="main" tabindex="-1" class="site-main page">
-      <section class="services-hero-grid">
-        <div class="page-head page-head-flush">
-          <p class="eyebrow">Technical problem-solving</p>
-          <h1 class="page-title">When the tools stop lining up, I make the work make sense.</h1>
-          <p class="page-lede">It might be a spreadsheet nobody trusts, a website that no longer fits, or data you enter twice.</p>
-          <p class="page-lede">I'm Dan Fakkeldy. I trace how the work actually moves, make one useful fix, and leave a system your team can use.</p>
-          <div class="services-hero-actions">
-            <a class="btn btn-gold" href="mailto:hello@kinnokilabs.com">Email me about a problem</a>
-            <p class="band-note">Plain email; no call required.</p>
-          </div>
-        </div>
-        <div class="system-map" role="group" aria-label="Examples of disconnected business information brought into one working system">
-          <p class="system-map-label">What’s tangled?</p>
-          <div class="system-map-nodes">
-            <span class="system-map-node">Spreadsheets</span>
-            <span class="system-map-node">Documents &amp; files</span>
-            <span class="system-map-node">Email &amp; forms</span>
-            <span class="system-map-node">Websites &amp; tools</span>
-          </div>
-          <div class="system-map-connector" aria-hidden="true"></div>
-          <a class="system-map-method" href="#how-engagements-start" aria-label="Map, fix, hand back: how the work starts">Map · fix · hand back</a>
-          <div class="system-map-connector" aria-hidden="true"></div>
-          <div class="system-map-result">
-            <span>One useful outcome</span>
-            <strong>A system people can understand</strong>
-          </div>
-        </div>
-      </section>
-
-      <div class="reveal offer-grid">
-        <div class="offer-card">
-          <div class="offer-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></div>
-          <h2>Technical Workflow Diagnostic</h2>
-          <p>A fixed piece of work on one concrete problem. I look at the people, documents, data, and tools involved, find where the work gets dropped or done twice, and explain the options in plain language.</p>
-          <p class="offer-note"><strong>The recommendation can be no build.</strong> Cleanup, a better spreadsheet, or one copy of the facts everyone trusts may solve the problem before custom software is justified.</p>
-        </div>
-        <div class="offer-card">
-          <div class="offer-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></div>
-          <h2>Systems Cleanup &amp; Automation</h2>
-          <p>Improve what you already use: organize files, repair a spreadsheet or website, connect forms to the right records, reduce duplicate entry, or automate a repeated handoff.</p>
-          <p class="offer-note"><strong>One visible improvement at a time.</strong> The business keeps running, and the people doing the work can review what changed.</p>
-        </div>
-        <div class="offer-card">
-          <div class="offer-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></div>
-          <h2>Practical Tools &amp; Knowledge Systems</h2>
-          <p>When cleanup is not enough, I can build a focused browser tool, a dashboard, or a searchable company knowledge base around the actual job.</p>
-          <p class="offer-note"><strong>The platform follows the work.</strong> New software has to solve a defined problem, stay easy to check, and leave your business in control.</p>
-        </div>
-      </div>
-
-      <section class="reveal page-block scope-chips">
-        <h2 class="eyebrow">I also take on</h2>
-        <div class="chip-row">
-          <span class="chip">Mobile or custom software</span>
-          <span class="chip">Apple release support — when that is the actual problem</span>
-        </div>
-      </section>
-
-      <section class="reveal page-block">
-        <div class="section-head">
-          <p class="eyebrow">Why it pays</p>
-          <h2 class="section-title">Less friction in the system means more room for the work.</h2>
-        </div>
-        <div class="check-list">
-          <div class="row">\(svgCheck)<p><strong>Faster answers</strong> <span>— the current file, number, or decision is easier to find and trust.</span></p></div>
-          <div class="row">\(svgCheck)<p><strong>Fewer missed handoffs</strong> <span>— forms, files, due dates, and follow-up stay connected.</span></p></div>
-          <div class="row">\(svgCheck)<p><strong>Less waiting on the owner</strong> <span>— repeated decisions stop living only in one person's memory.</span></p></div>
-        </div>
-      </section>
-
-      <div class="proof-grid">
-        <section class="reveal proof-callout">
-          <div>
-            <p class="eyebrow">Proof of work · GIS</p>
-            <h2>From a 2013 field map to today's maps.</h2>
-            <p>I used records, imagery, field observations, and public data to make useful maps. I show what the sources could tell me and where I was unsure.</p>
-          </div>
-          <a class="btn btn-outline btn-md" href="/gis/">Explore the GIS case study</a>
-        </section>
-      </div>
-
-      <section class="reveal bento-tint split-services band" id="how-engagements-start">
-        <div>
-          <p class="eyebrow">Process</p>
-          <h2 class="band-title">How the work starts</h2>
-          <ol class="step-list">
-            <li class="step"><span class="num">01</span><p><strong>Show me the problem.</strong> <span>Start with the workarounds, files, screens, and repeated frustrations — not a software shopping list.</span></p></li>
-            <li class="step"><span class="num">02</span><p><strong>Map the real system.</strong> <span>I trace how the work moves and find the smallest useful fix.</span></p></li>
-            <li class="step"><span class="num">03</span><p><strong>Fix it and hand it back.</strong> <span>I set a fixed scope where I can, document what changes, and keep people in charge of decisions that cost money.</span></p></li>
-          </ol>
-        </div>
-        <div class="band-actions band-actions-panel">
-          <p class="band-prompt">Have a technical mess you keep working around?</p>
-          <a class="btn btn-gold" href="mailto:hello@kinnokilabs.com">hello@kinnokilabs.com</a>
-          <p class="band-note">You do not need to know what kind of software you need.</p>
-        </div>
-      </section>
-    </main>
-    """)
-}
-
-private func gisCaseStudyMain() -> Node<HTML.BodyContext> {
-    .raw("""
-    <main id="main" tabindex="-1" class="gis-main" aria-labelledby="gis-title">
-      <header class="gis-hero">
-        <div class="gis-hero-copy">
-          <p class="eyebrow">GIS case study · 2013–2026</p>
-          <h1 id="gis-title">From field maps to<br><em>mapping products.</em></h1>
-          <p class="gis-lead">More than a decade of field observations, forestry records, imagery, public data, and rural infrastructure questions.</p>
-          <blockquote>The work is not making a pretty map. It is turning imperfect real-world information into a useful, understandable decision tool.</blockquote>
-        </div>
-        <aside class="gis-scope-note">
-          <span>What you are seeing</span>
-          <strong>Five projects, three pictures</strong>
-          <p>Client names, parcel IDs, addresses and exact results stay private. The 2013 map is the original with those details removed; the two 2023 client maps are described, not shown.</p>
-        </aside>
-      </header>
-
-      <nav class="gis-timeline-nav" aria-label="Case study timeline">
-        <ol>
-          <li><a href="#gis-2013"><span class="gis-nav-year">2013</span><span class="gis-nav-label">Thinning claim</span></a></li>
-          <li><a href="#gis-2015"><span class="gis-nav-year">2015</span><span class="gis-nav-label">Aerial mosaic</span></a></li>
-          <li><a href="#gis-2023-visibility"><span class="gis-nav-year">2023</span><span class="gis-nav-label">Visibility screen</span></a></li>
-          <li><a href="#gis-2023-field"><span class="gis-nav-year">2023</span><span class="gis-nav-label">Field review</span></a></li>
-          <li><a href="#gis-2026"><span class="gis-nav-year">2026</span><span class="gis-nav-label">Mapping product</span></a></li>
-        </ol>
-      </nav>
-
-      <section class="gis-transect" aria-label="GIS examples from 2013 to 2026">
-        <article class="gis-stop reveal" id="gis-2013">
-          <div class="gis-marker" aria-hidden="true"><span>2013</span></div>
-          <figure class="gis-figure gis-figure-map">
-            <img src="/images/gis/field-map-2013.webp" width="1440" height="1098" fetchpriority="high" decoding="async" alt="A forestry map Dan made in ArcMap in November 2013: five pre-commercial thinning areas from 0.39 to 2.05 hectares, outlined in blue and pink over forest cover, streams, trails and property lines, at 1:5,000. Names, parcel numbers and road names are removed.">
-            <figcaption><span>Original map, November 2013</span> The owner's name, stand code, parcel IDs, road names and civic address are removed, and the title was relabelled. Geometry and colours are unchanged.</figcaption>
-          </figure>
-          <div class="gis-stop-copy">
-            <p class="gis-era">ArcMap 10.1 · Forestry operations</p>
-            <h2>Thinning areas, measured for a claim</h2>
-            <div class="gis-brief">
-              <div><h3>Problem</h3><p>A request came in for a map of pre-commercial thinning areas, with the area of each, to support a claim.</p></div>
-              <div><h3>Inputs</h3><p>Forest cover, streams, trails, property lines, and the outlines of the thinning areas.</p></div>
-              <div><h3>Method</h3><p>Mapped each thinning area in ArcMap, calculated its area in hectares, and laid the sheet out at 1:5,000 with a scale bar.</p></div>
-              <div><h3>Output</h3><p>A one-page map of five thinning areas, from 0.39 to 2.05 hectares, each labelled with its area.</p></div>
-            </div>
-          </div>
-          <div class="gis-boundary">
-            <p><strong>It supported:</strong> reporting the thinning area for a claim.</p>
-            <p><strong>It did not establish:</strong> survey boundaries, title, Crown status, or present-day conditions.</p>
-          </div>
-        </article>
-
-        <article class="gis-stop gis-stop-reverse reveal" id="gis-2015">
-          <div class="gis-marker" aria-hidden="true"><span>2015</span></div>
-          <figure class="gis-figure gis-figure-wide">
-            <img src="/images/gis/aerial-mosaic-2015.webp" width="1440" height="500" loading="lazy" decoding="async" alt="Winter aerial mosaic of snow-covered forest with a dark winding stream, stitched from frames Dan captured on a flight, with the first-pass seams left in.">
-            <figcaption><span>Creator-captured imagery</span> Cropped to the imaged band of the original mosaic; structures and location context removed.</figcaption>
-          </figure>
-          <div class="gis-stop-copy">
-            <p class="gis-era">Field capture · Raster stitching</p>
-            <h2>A first aerial mosaic</h2>
-            <div class="gis-brief">
-              <div><h3>Problem</h3><p>See a whole flown area rather than a folder of disconnected frames.</p></div>
-              <div><h3>Inputs</h3><p>Camera images captured by Dan during a flight over the work area.</p></div>
-              <div><h3>Method</h3><p>Stitched overlapping frames into one continuous, zoomable PDF while keeping the imperfect first-pass seams visible.</p></div>
-              <div><h3>Output</h3><p>A continuous winter mosaic that made terrain and image coverage easier to review.</p></div>
-            </div>
-          </div>
-          <div class="gis-boundary">
-            <p><strong>It supported:</strong> reviewing coverage, stitch quality, and broad terrain relationships.</p>
-            <p><strong>It did not establish:</strong> survey-grade position, orthophoto accuracy, or current conditions.</p>
-          </div>
-        </article>
-
-        <article class="gis-stop gis-stop-text reveal" id="gis-2023-visibility">
-          <div class="gis-marker" aria-hidden="true"><span>2023</span></div>
-          <div class="gis-withheld"><span>Client map not shown</span> The location, utilities and results stay private, so this project is described in words only.</div>
-          <div class="gis-stop-copy">
-            <p class="gis-era">QGIS 3.30 · Scripted spatial analysis</p>
-            <h2>A regional question, screened spatially</h2>
-            <div class="gis-brief">
-              <div><h3>Problem</h3><p>Compare where a hypothetical 200-metre turbine might be visible from fewer or more buildings across a large candidate area.</p></div>
-              <div><h3>Inputs</h3><p>A regular candidate-point grid, land-screening geometry, and modelled building-visibility counts.</p></div>
-              <div><h3>Method</h3><p>QGIS plus an adjustable scripted analysis developed iteratively from the plain-language question.</p></div>
-              <div><h3>Output</h3><p>A classified regional screening map that made relative patterns visible.</p></div>
-            </div>
-          </div>
-          <div class="gis-boundary">
-            <p><strong>It supported:</strong> comparing parameters and focusing further research.</p>
-            <p><strong>It did not establish:</strong> wind resource, siting approval, grid access, land rights, environmental suitability, or project viability.</p>
-          </div>
-        </article>
-
-        <article class="gis-stop gis-stop-reverse gis-stop-text reveal" id="gis-2023-field">
-          <div class="gis-marker" aria-hidden="true"><span>2023</span></div>
-          <div class="gis-withheld"><span>Client map not shown</span> The landowner, location, counts and outcome stay private, so this project is described in words only.</div>
-          <div class="gis-stop-copy">
-            <p class="gis-era">QGIS 3.32 · Field verification</p>
-            <h2>Field observations, returned as a decision map</h2>
-            <div class="gis-brief">
-              <div><h3>Problem</h3><p>Turn a planting inspection and its tally into a clear account of what was observed and where follow-up might be needed.</p></div>
-              <div><h3>Inputs</h3><p>Field plot observations, tree-condition counts, photographs, and a treatment boundary.</p></div>
-              <div><h3>Method</h3><p>Reviewed how the tally should be interpreted, connected observations back to the map, and kept the field evidence alongside the summary.</p></div>
-              <div><h3>Output</h3><p>A plot map and companion tally for review and follow-up.</p></div>
-            </div>
-          </div>
-          <div class="gis-boundary">
-            <p><strong>It supported:</strong> reviewing a historical, sample-based field outcome and locating areas to revisit.</p>
-            <p><strong>It did not establish:</strong> a whole-site inventory, a current condition, or a result independent of the agreed tally method.</p>
-          </div>
-        </article>
-
-        <article class="gis-stop reveal" id="gis-2026">
-          <div class="gis-marker" aria-hidden="true"><span>2026</span></div>
-          <figure class="gis-figure gis-product-figure">
-            <img src="/images/gis/ns-marks-product-2026.webp" width="1440" height="900" loading="lazy" decoding="async" alt="The NS Marks The Spot browser map over Cape Breton, with its PID and address search and map layers panel, and the licence footer showing OpenStreetMap and Nova Scotia open data credits.">
-            <figcaption><span>Public map, October 2026</span> Cape Breton in the browser map: PID and address search, map layers panel, and the source and licence credits.
-              <p class="gis-rights-note">Capture from the exact public <a href="https://github.com/dfakkeldy/ns-marks-the-spot" target="_blank" rel="noopener">NS Marks The Spot source</a>. The visible background retains <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributor attribution</a>; the listed USGS GeoPDF is represented only by metadata and an extent outline.</p>
-            </figcaption>
-          </figure>
-          <div class="gis-stop-copy">
-            <p class="gis-era">Native + browser mapping · Product engineering</p>
-            <h2>The map became a product</h2>
-            <div class="gis-brief">
-              <div><h3>Problem</h3><p>Historical scans, public records, and field position arrive in different formats — often with weak connectivity, privacy constraints, and source-specific licence terms.</p></div>
-              <div><h3>Inputs</h3><p>Official and public sources, user-owned images and GeoPDFs, and the local context a researcher brings to the map.</p></div>
-              <div><h3>Method</h3><p>Offline-first native tiles; browser georeferencing with embedded GeoPDF frames or manual control points; local-file handling, source receipts, and licence gates.</p></div>
-              <div><h3>Output</h3><p><a href="/apps/nsmarksthespot/">NS Marks The Spot</a> as an iPhone companion and an <a href="/apps/nsmarksthespot/map/">open browser map</a>.</p></div>
-            </div>
-          </div>
-          <div class="gis-boundary">
-            <p><strong>It supports:</strong> source-linked research, field orientation, and better questions about historical geography.</p>
-            <p><strong>It does not establish:</strong> survey position, title, access, present road or trail condition, tax-sale status, or legal advice.</p>
-          </div>
-        </article>
-      </section>
-
-      <section class="gis-practice reveal" aria-labelledby="gis-practice-title">
-        <p class="eyebrow">The practice behind the pictures</p>
-        <h2 id="gis-practice-title">A map earns trust at its edges.</h2>
-        <div class="gis-practice-grid">
-          <div><span>01</span><h3>Start with the decision</h3><p>Choose data, scale, and output from what someone needs to understand or do next.</p></div>
-          <div><span>02</span><h3>Carry uncertainty</h3><p>Unknown, unresolved, and source-limited information stays visible instead of being polished into certainty.</p></div>
-          <div><span>03</span><h3>Protect the source</h3><p>Private artifacts stay private; public layers keep their attribution and licence conditions.</p></div>
-          <div><span>04</span><h3>State the boundary</h3><p>Every useful map also says what it cannot prove and which official source must be checked.</p></div>
-        </div>
-      </section>
-
-      <aside class="gis-disclaimer reveal" aria-label="GIS case study limitation">
-        <strong>Portfolio, not authority.</strong>
-        <p>These examples demonstrate mapping practice and product development. They are not proof of title, boundary, access, value, permissions, condition, service, regulatory approval, or current source status. Verify high-stakes decisions with the relevant official source and qualified professional.</p>
-      </aside>
-
-      <section class="gis-cta reveal">
-        <div>
-          <p class="eyebrow">Have a map-shaped problem?</p>
-          <h2>Bring the messy source material.</h2>
-          <p>Start with the field notes, old PDF, public dataset, or repeated question. The first job is to work out what the evidence can honestly support.</p>
-        </div>
-        <div class="gis-cta-actions">
-          <a class="btn btn-gold" href="mailto:hello@kinnokilabs.com?subject=GIS%20project%20question">Discuss a GIS problem</a>
-          <a class="row-link" href="/services">See all services</a>
-          <a class="row-link" href="/apps">Explore the apps</a>
-        </div>
-      </section>
-    </main>
-    """)
-}
-
-private func aboutMain() -> Node<HTML.BodyContext> {
-    .raw("""
-    <main id="main" tabindex="-1" class="site-main page">
-      <header class="page-head">
-        <p class="eyebrow">About</p>
-        <h1 class="page-title">A solo studio with dirt on its boots.</h1>
-        <p class="page-lede">I'm Dan Fakkeldy. <strong>KinNoKi Labs</strong> is my one-person studio, solving messy technical and operational problems from Cape Breton, Nova Scotia. The Apple apps are visible proof of that work, not the boundary of it.</p>
-      </header>
-
-      <div class="reveal about-grid">
-        <div class="about-card">
-          <h2>Problem-first</h2>
-          <p>Understand the real work and the painful handoff before choosing a tool or platform.</p>
-        </div>
-        <div class="about-card">
-          <h2>Broad technical range</h2>
-          <p>Repair what exists, connect the right pieces, and build something new only when the problem justifies it.</p>
-        </div>
-        <div class="about-card">
-          <h2>Reviewable systems</h2>
-          <p>Small systems that show where every answer came from, so you can check it before a decision costs money.</p>
-        </div>
-        <div class="about-card">
-          <h2>Open source</h2>
-          <p>I share what I learn. The apps and several supporting tools are public on <a class="link-quiet" href="https://github.com/dfakkeldy" target="_blank" rel="noopener">GitHub</a>.</p>
-        </div>
-      </div>
-
-      <section class="reveal page-block story">
-        <p class="eyebrow">Background</p>
-        <p class="story-lead">Before KinNoKi Labs, I worked in bid rooms on estimates and tender paperwork. I also made forestry field maps. Several of <a class="link-quiet" href="/apps">these apps</a> started on a rural mail route.</p>
-        <p class="story-body">That mix keeps the work honest. I know what it costs to quote work against a deadline with the numbers scattered across old jobs, and I know what a tool has to survive to earn its place on a busy day: patchy signal, repeated paperwork, and no patience for software that gets in the way.</p>
-      </section>
-
-      <section class="reveal contact-band">
-        <p class="contact-band-text">Want to work together, or just say hello?</p>
-        <div class="contact-band-actions">
-          <a class="btn btn-gold" href="mailto:hello@kinnokilabs.com">Email me</a>
-          <a class="btn btn-outline" href="/services">See services</a>
-        </div>
-      </section>
     </main>
     """)
 }

@@ -39,11 +39,6 @@ struct KinNoKiLabsSite: Website {
         "fiction/",
         "apps/nsmarksthespot/map/",
     ]
-
-    /// Pages that moved to fakkeldy.ca in December 2026. `Resources/_redirects`
-    /// sends every visitor there before these files are served, so they stay out
-    /// of the sitemap. They are kept for now so the move is easy to undo.
-    static let movedPagePaths: Set<Path> = ["services", "about", "gis"]
 }
 
 private enum GenerationConfigurationError: LocalizedError {
@@ -124,7 +119,7 @@ try site.publish(using: [
         itemPredicate: Predicate { !KinNoKiLabsSite.unlistedItemPaths.contains($0.path) },
         date: rssDate
     ),
-    .generateSiteMap(excluding: KinNoKiLabsSite.unlistedItemPaths.union(KinNoKiLabsSite.movedPagePaths)),
+    .generateSiteMap(excluding: KinNoKiLabsSite.unlistedItemPaths),
     appendStaticSitemapEntries(KinNoKiLabsSite.staticSitemapPaths),
     generateNotFoundPage()
 ])
