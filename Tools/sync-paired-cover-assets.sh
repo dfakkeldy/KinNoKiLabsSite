@@ -58,10 +58,13 @@ the-case-against-me"
 
 sha256() { shasum -a 256 "$1" | awk '{print $1}'; }
 dimensions() {
-  local file="$1" width height
-  width="$(sips -g pixelWidth "$file" | awk '/pixelWidth/ {print $2}')"
-  height="$(sips -g pixelHeight "$file" | awk '/pixelHeight/ {print $2}')"
-  printf '%s %s' "$width" "$height"
+  sips -g pixelWidth -g pixelHeight "$1" | awk '
+    $1 == "pixelWidth:"  { width = $2; widths++ }
+    $1 == "pixelHeight:" { height = $2; heights++ }
+    END {
+      if (widths != 1 || heights != 1 || width !~ /^[0-9]+$/ || height !~ /^[0-9]+$/) exit 1
+      print width, height
+    }'
 }
 verify_hash() {
   local label="$1" file="$2" expected="$3" actual
