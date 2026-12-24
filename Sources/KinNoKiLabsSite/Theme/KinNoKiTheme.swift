@@ -225,7 +225,10 @@ private func siteHead<L: Location>(
     let isIndex = location.path.string.isEmpty
     let baseTitle = titleOverride ?? location.title
     let pageTitle = isIndex ? site.name : "\(baseTitle) — \(site.name)"
-    let description = location.description.isEmpty ? site.description : location.description
+    // The site description also heads the feed, so it stays as subscribers know it.
+    let description = location.description.isEmpty
+        ? "KinNoKi Labs makes apps for iPhone, iPad, Apple Watch and Mac, plus free audiobooks, games and tools for the browser."
+        : location.description
     let url = site.url(for: location.path)
     // Share previews: pages without their own image get the 1200x630 card,
     // and an SVG app icon is swapped for its PNG twin, since Facebook,
@@ -314,30 +317,23 @@ private struct NavItem {
 /// Primary navigation, in order. The brand mark links home, so there is no
 /// separate Home item; Posts, Support, and Privacy live in the footer.
 private let primaryNavigation: [NavItem] = [
-    NavItem(path: "/services", title: "Services"),
     NavItem(path: "/apps", title: "Apps"),
-    NavItem(path: "/about", title: "About"),
     NavItem(path: "/learn", title: "Learn", free: true),
     NavItem(path: "/games", title: "Games", free: true),
     NavItem(path: "/tools", title: "Tools", free: true),
 ]
 
 /// The primary-nav item a page belongs to, decided in one place.
-/// Proof-of-work pages sit under Services; app guides and help under Apps.
+/// App guides and help sit under Apps.
 private func navSection(for path: String) -> String {
     let first = path.split(separator: "/").first.map(String.init) ?? ""
     switch first {
-    case "services", "gis":
-        return "/services"
     case "apps", "support", "taxsale", "testflight", "nsmarksthespot-privacy":
         return "/apps"
     case _ where first.hasPrefix("echo-") || first.hasSuffix("-help"):
         return "/apps"
-    case "about", "learn", "games", "tools":
+    case "learn", "games", "tools":
         return "/" + first
-    // Studio pages the footer groups under About.
-    case "posts", "tags", "privacy":
-        return "/about"
     // The Shakespeare collection is a learning resource.
     case "shakespeare":
         return "/learn"
@@ -511,9 +507,11 @@ private func siteFooter() -> Node<HTML.BodyContext> {
                     .p(.class("footer-tagline"), .text("Building Tools That Make Sense.")),
                     .a(.class("footer-email"), .href("mailto:hello@kinnokilabs.com"), .text("hello@kinnokilabs.com"))
                 ),
-                footerColumn("Work with me", [
-                    ("/services", "Services"),
-                    ("/gis/", "GIS case study"),
+                footerColumn("Dan Fakkeldy", [
+                    ("https://fakkeldy.ca/services/", "Work with me"),
+                    ("https://fakkeldy.ca/tenders/", "Tender examples in 3D"),
+                    ("https://fakkeldy.ca/maps/", "Maps since 2013"),
+                    ("https://fakkeldy.ca/about/", "About"),
                 ]),
                 footerColumn("Apps", [
                     ("/apps/echo", "Echo"),
@@ -524,8 +522,8 @@ private func siteFooter() -> Node<HTML.BodyContext> {
                 ]),
                 footerColumn("Maps & tools", [
                     ("/taxsale/", "Tax Sale Hub"),
-                    ("/fishing/", "Fishing map"),
-                    ("/gas/", "Gas Price Watch"),
+                    ("https://fakkeldy.ca/fishing/", "Fishing map"),
+                    ("https://fakkeldy.ca/gas/", "Gas Price Watch"),
                     ("/tools", "Tools"),
                 ]),
                 footerColumn("Learn & play", [
@@ -536,7 +534,6 @@ private func siteFooter() -> Node<HTML.BodyContext> {
                     ("/games", "Games"),
                 ]),
                 footerColumn("Studio", [
-                    ("/about", "About"),
                     ("/posts", "Posts"),
                     ("/privacy", "Privacy"),
                     ("/nsmarksthespot-privacy/", "NS Marks The Spot privacy"),
@@ -545,7 +542,7 @@ private func siteFooter() -> Node<HTML.BodyContext> {
             ),
             .div(
                 .class("footer-legal"),
-                .raw(#"<p class="footer-copy"><span>© 2026 KinNoKi Labs</span><span class="sep" aria-hidden="true"> · </span><span>Cape Breton, Nova Scotia</span><span class="sep" aria-hidden="true"> · </span><span>Generated with <a href="https://github.com/johnsundell/publish" target="_blank" rel="noopener">Publish</a></span></p>"#),
+                .raw(#"<p class="footer-copy"><span>© 2026 KinNoKi Labs</span><span class="sep" aria-hidden="true"> · </span><span>Made by <a href="https://fakkeldy.ca/">Dan Fakkeldy</a></span><span class="sep" aria-hidden="true"> · </span><span>Cape Breton, Nova Scotia</span><span class="sep" aria-hidden="true"> · </span><span>Generated with <a href="https://github.com/johnsundell/publish" target="_blank" rel="noopener">Publish</a></span></p>"#),
                 .div(
                     .class("footer-legal-links"),
                     .raw(#"<a href="https://github.com/dfakkeldy" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>GitHub</a>"#),
@@ -593,10 +590,10 @@ private func notFoundMain() -> Node<HTML.BodyContext> {
         <p class="page-lede">The link may be old, or the address may have a typo. These are the main places to go from here.</p>
       </header>
       <div class="row-list" id="not-found-rows">
-        <a class="support-row" href="/services" data-sections="services gis"><span class="support-row-text"><span>Services</span><span class="support-row-sub">Work with me on a technical problem</span></span>\(svgRowChevron)</a>
         <a class="support-row" href="/apps" data-sections="apps testflight"><span class="support-row-text"><span>Apps</span><span class="support-row-sub">Apps for Apple devices and the browser</span></span>\(svgRowChevron)</a>
         <a class="support-row" href="/support" data-sections="support"><span class="support-row-text"><span>Support</span><span class="support-row-sub">Help pages for each app</span></span>\(svgRowChevron)</a>
         <a class="support-row" href="/learn" data-sections="learn listen fiction shakespeare"><span class="support-row-text"><span>Learn</span><span class="support-row-sub">Learning audiobooks to listen to</span></span>\(svgRowChevron)</a>
+        <a class="support-row" href="https://fakkeldy.ca/"><span class="support-row-text"><span>Dan Fakkeldy</span><span class="support-row-sub">Tender help, maps and how to work with me, at fakkeldy.ca</span></span>\(svgRowChevron)</a>
         <a class="support-row" href="mailto:hello@kinnokilabs.com"><span class="support-row-text"><span>Looking for something specific?</span><span class="support-row-sub">hello@kinnokilabs.com</span></span>\(svgRowChevron)</a>
       </div>
       <script>
@@ -699,17 +696,18 @@ private func taxSaleHubMain() -> Node<HTML.BodyContext> {
                     <a class="tax-button tax-button-solid" href="/apps/nsmarksthespot/map/">Open the live map <span aria-hidden="true">↗</span></a>
                     <a class="tax-button tax-button-line" href="#dates">See posted dates <span aria-hidden="true">↓</span></a>
                   </div>
-                  <p class="tax-refreshed">Upcoming dates checked November 10, 2026 on the municipal schedule pages</p>
+                  <p class="tax-refreshed">Upcoming dates checked December 23, 2026 on the municipal schedule pages</p>
                 </div>
 
                 <aside class="tax-desk" aria-label="Next posted tax sale">
-                  <div class="tax-desk-label"><span>Next posted sale</span><span>NS / 2026</span></div>
+                  <div class="tax-desk-label"><span>Next posted sale</span><span>NS / 2027</span></div>
                   <div class="tax-desk-date">
-                    <span class="tax-desk-day">23</span>
-                    <div><strong>November</strong><small>Victoria County · public auction, 11:00 a.m.</small></div>
+                    <span class="tax-desk-day">14</span>
+                    <div><strong>January</strong><small>District of St. Mary’s · public auction, 11:00 a.m.</small></div>
                   </div>
                   <div class="tax-desk-rule"></div>
-                  <p><strong>Dec 8</strong> CBRM · public auction, Sydney</p>
+                  <p><strong>Feb 5</strong> Shelburne district · tenders due 4:00 p.m.</p>
+                  <p><strong>Feb 18</strong> Town of Pictou · time not posted yet</p>
                   <p><strong>30+ days</strong> before each sale, its property list goes up</p>
                   <small>The map adds each sale’s parcels once the municipality publishes its list.</small>
                 </aside>
@@ -728,28 +726,39 @@ private func taxSaleHubMain() -> Node<HTML.BodyContext> {
 
                 <div class="tax-date-list">
                   <article class="tax-date-card reveal">
-                    <div class="tax-date-calendar" aria-hidden="true"><span>NOV</span><strong>23</strong><small>2026</small></div>
+                    <div class="tax-date-calendar" aria-hidden="true"><span>JAN</span><strong>14</strong><small>2027</small></div>
                     <div class="tax-date-copy">
                       <p class="tax-status">Posted · Public auction</p>
-                      <h3>Municipality of the County of Victoria</h3>
-                      <p><strong>Monday, November 23 at 11:00 a.m.</strong><br>St. Mark’s Masonic Lodge, 24 Queen Street, Baddeck</p>
-                      <p class="tax-date-detail">Register in advance · the room closes when the sale begins · property list on the county’s tax-sale notice page</p>
+                      <h3>Municipality of the District of St. Mary’s</h3>
+                      <p><strong>Thursday, January 14 at 11:00 a.m.</strong><br>8296 Highway 7, Sherbrooke</p>
+                      <p class="tax-date-detail">Property list posted, as of December 22</p>
                     </div>
                     <div class="tax-date-actions">
-                      <a href="https://victoriacounty.com/residents/property-taxation-services/tax-sales/">Official Victoria County page <span aria-hidden="true">↗</span></a>
-                      <a href="https://victoriacounty.com/property-tax-sale-notice/">Property list page <span aria-hidden="true">↗</span></a>
+                      <a href="https://www.saint-marys.ca/tax-sale.html">Official St. Mary’s page <span aria-hidden="true">↗</span></a>
                     </div>
                   </article>
                   <article class="tax-date-card reveal">
-                    <div class="tax-date-calendar" aria-hidden="true"><span>DEC</span><strong>8</strong><small>2026</small></div>
+                    <div class="tax-date-calendar" aria-hidden="true"><span>FEB</span><strong>5</strong><small>2027</small></div>
                     <div class="tax-date-copy">
-                      <p class="tax-status">Posted · Public auction</p>
-                      <h3>Cape Breton Regional Municipality</h3>
-                      <p><strong>Tuesday, December 8; registration at 10:00 a.m., bidding at 11:00 a.m.</strong><br>Centre 200 Main Concourse, 481 George Street, Sydney</p>
-                      <p class="tax-date-detail">In-person registration with photo ID · minimum bid plus a $200 fee at the sale · balance within three business days</p>
+                      <p class="tax-status">Posted · Tender</p>
+                      <h3>Municipality of the District of Shelburne</h3>
+                      <p><strong>Friday, February 5; tender bids due by 4:00 p.m.</strong></p>
+                      <p class="tax-date-detail">Bids opened in private Monday, February 8 · results to be posted Wednesday, February 10</p>
                     </div>
                     <div class="tax-date-actions">
-                      <a href="https://cbrm.ns.ca/business/property-sales-management/tax-sales/">Official CBRM page <span aria-hidden="true">↗</span></a>
+                      <a href="https://www.municipalityofshelburne.ca/tax-sale/">Official Shelburne page <span aria-hidden="true">↗</span></a>
+                    </div>
+                  </article>
+                  <article class="tax-date-card reveal">
+                    <div class="tax-date-calendar" aria-hidden="true"><span>FEB</span><strong>18</strong><small>2027</small></div>
+                    <div class="tax-date-copy">
+                      <p class="tax-status">Posted · Details to come</p>
+                      <h3>Town of Pictou</h3>
+                      <p><strong>Thursday, February 18; no time or place posted yet</strong></p>
+                      <p class="tax-date-detail">The town’s page gives only the date</p>
+                    </div>
+                    <div class="tax-date-actions">
+                      <a href="https://www.townofpictou.ca/tax-sales">Official Pictou page <span aria-hidden="true">↗</span></a>
                     </div>
                   </article>
                 </div>
@@ -761,6 +770,44 @@ private func taxSaleHubMain() -> Node<HTML.BodyContext> {
 
                 <h3 class="tax-past-heading" id="tax-past-heading">Recent sale dates · results on each municipality’s page</h3>
                 <div class="tax-date-list tax-past-list" aria-labelledby="tax-past-heading">
+                  <article class="tax-date-card tax-date-past reveal">
+                    <div class="tax-date-calendar" aria-hidden="true"><span>DEC</span><strong>8</strong><small>2026</small></div>
+                    <div class="tax-date-copy">
+                      <p class="tax-status">Sale date passed</p>
+                      <h3>Cape Breton Regional Municipality</h3>
+                      <p><strong>Advertised for Tuesday, December 8 at 11:00 a.m.</strong><br>Centre 200 Main Concourse, 481 George Street, Sydney</p>
+                      <p class="tax-date-detail">The next date will be posted on the municipality’s page</p>
+                    </div>
+                    <div class="tax-date-actions">
+                      <a href="https://cbrm.ns.ca/business/property-sales-management/tax-sales/">Official CBRM page <span aria-hidden="true">↗</span></a>
+                    </div>
+                  </article>
+                  <article class="tax-date-card tax-date-past reveal">
+                    <div class="tax-date-calendar" aria-hidden="true"><span>DEC</span><strong>8</strong><small>2026</small></div>
+                    <div class="tax-date-copy">
+                      <p class="tax-status">Sale date passed</p>
+                      <h3>Halifax Regional Municipality</h3>
+                      <p><strong>Advertised for Tuesday, December 8</strong></p>
+                      <p class="tax-date-detail">The municipality’s page says this sale has closed</p>
+                    </div>
+                    <div class="tax-date-actions">
+                      <a href="https://www.halifax.ca/home-property/property-taxes/tax-sale">Official Halifax page <span aria-hidden="true">↗</span></a>
+                    </div>
+                  </article>
+                  <article class="tax-date-card tax-date-past reveal">
+                    <div class="tax-date-calendar" aria-hidden="true"><span>NOV</span><strong>23</strong><small>2026</small></div>
+                    <div class="tax-date-copy">
+                      <p class="tax-status">Sale date passed</p>
+                      <h3>Municipality of the County of Victoria</h3>
+                      <p><strong>Advertised for Monday, November 23 at 11:00 a.m.</strong><br>St. Mark’s Masonic Lodge, 24 Queen Street, Baddeck</p>
+                      <p class="tax-date-detail">No later date posted on December 23</p>
+                    </div>
+                    <div class="tax-date-actions">
+                      <a href="https://victoriacounty.com/residents/property-taxation-services/tax-sales/">Official Victoria County page <span aria-hidden="true">↗</span></a>
+                    </div>
+                  </article>
+                  <details class="tax-past-more">
+                  <summary>Earlier sale dates · 5 more</summary>
                   <article class="tax-date-card tax-date-past reveal">
                     <div class="tax-date-calendar" aria-hidden="true"><span>SEP</span><strong>15</strong><small>2026</small></div>
                     <div class="tax-date-copy">
@@ -785,8 +832,6 @@ private func taxSaleHubMain() -> Node<HTML.BodyContext> {
                       <a href="https://victoriacounty.com/residents/property-taxation-services/tax-sales/">Official Victoria County page <span aria-hidden="true">↗</span></a>
                     </div>
                   </article>
-                  <details class="tax-past-more">
-                  <summary>Earlier sale dates · 3 more</summary>
                   <article class="tax-date-card tax-date-past reveal">
                     <div class="tax-date-calendar" aria-hidden="true"><span>AUG</span><strong>31</strong><small>2026</small></div>
                     <div class="tax-date-copy">
@@ -808,7 +853,7 @@ private func taxSaleHubMain() -> Node<HTML.BodyContext> {
                       <p class="tax-date-detail">Last notice snapshot August 18: 2 advertised rows · 0 withdrawn rows</p>
                     </div>
                     <div class="tax-date-actions">
-                      <a href="https://www.discovermiddleton.ca/property-tax-sale-information">Official Middleton page <span aria-hidden="true">↗</span></a>
+                      <a href="https://middleton.ca/about/tax-water-bills/property-tax-sale-information/">Official Middleton page <span aria-hidden="true">↗</span></a>
                     </div>
                   </article>
                   <article class="tax-date-card tax-date-past reveal">
@@ -900,8 +945,8 @@ private func taxSaleHubMain() -> Node<HTML.BodyContext> {
                 </div>
                 <div class="tax-source-list reveal">
                   <a href="https://nslegislature.ca/sites/default/files/legc/statutes/municipal%20government.pdf"><span>Provincial law</span><strong>Nova Scotia Municipal Government Act</strong><b aria-hidden="true">↗</b></a>
-                  <a href="https://victoriacounty.com/residents/property-taxation-services/tax-sales/"><span>Next sale · November 23</span><strong>Victoria County tax-sales page</strong><b aria-hidden="true">↗</b></a>
-                  <a href="https://cbrm.ns.ca/business/property-sales-management/tax-sales/"><span>Next sale · December 8</span><strong>CBRM tax-sales page</strong><b aria-hidden="true">↗</b></a>
+                  <a href="https://www.saint-marys.ca/tax-sale.html"><span>Next sale · January 14</span><strong>St. Mary’s tax-sales page</strong><b aria-hidden="true">↗</b></a>
+                  <a href="https://www.municipalityofshelburne.ca/tax-sale/"><span>Next sale · February 5</span><strong>Shelburne tax-sales page</strong><b aria-hidden="true">↗</b></a>
                   <a href="https://www.novascotia.ca/sign-property-online"><span>Land records</span><strong>Nova Scotia Property Online</strong><b aria-hidden="true">↗</b></a>
                 </div>
               </div>
@@ -1297,8 +1342,8 @@ private let pageParents: [String: (href: String, title: String)] = [
     "echo-privacy": ("/apps/echo", "Echo"),
     "nsmarksthespot-privacy": ("/apps/nsmarksthespot", "NS Marks The Spot"),
     "testflight": ("/apps", "All apps"),
-    // The site policy sits under About in the nav and the footer's Studio column.
-    "privacy": ("/about", "About"),
+    // The site policy sits in the footer's Studio column.
+    "privacy": ("/", "KinNoKi Labs"),
 ]
 
 private func proseMain(_ page: Page) -> Node<HTML.BodyContext> {
@@ -1828,7 +1873,7 @@ private let svgRowChevron = #"<svg class="row-chevron" width="16" height="16" vi
 private let svgGitHub = #"<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>"#
 
 private func homeMain() -> Node<HTML.BodyContext> {
-    let studioLocation = "Independent technical studio · Nova Scotia"
+    let studioLocation = "Apps for iPhone, iPad, Apple Watch and Mac · Nova Scotia"
     return .raw("""
     <main id="main" tabindex="-1" class="site-main">
       <section class="hero">
@@ -1841,10 +1886,10 @@ private func homeMain() -> Node<HTML.BodyContext> {
         <div class="hero-copy">
           <p class="eyebrow"><span class="studio-location separated-labels">\(separatedLabels(studioLocation.components(separatedBy: " · ")))</span></p>
           <h1>Building Tools <br><span class="hero-metal">That Make Sense.</span></h1>
-          <p class="hero-sub">I solve messy technical and operational problems — from spreadsheets, documents, websites, and disconnected tools to automation and custom software when it earns its place.</p>
+          <p class="hero-sub">Apps for studying audiobooks, keeping spoken notes, exploring Nova Scotia land and taking turns. Made in Cape Breton by <a class="link-quiet" href="https://fakkeldy.ca/">Dan Fakkeldy</a>.</p>
           <div class="hero-ctas">
-            <a class="btn btn-gold" href="/services">Work with me</a>
-            <a class="btn btn-outline" href="/apps">Explore the apps</a>
+            <a class="btn btn-gold" href="/apps">Explore the apps</a>
+            <a class="btn btn-outline" href="/learn">Sample the audiobooks</a>
           </div>
           <ul class="proof-strip">
             <li><a class="link-quiet" href="https://apps.apple.com/ca/app/macromark/id6785081218" target="_blank" rel="noopener">MacroMark 1.0 on the App Store</a></li>
@@ -1854,24 +1899,6 @@ private func homeMain() -> Node<HTML.BodyContext> {
       </section>
 
       <section class="section section-first reveal">
-        <p class="eyebrow">Services</p>
-        <div class="bento-tint split-services band home-services">
-          <div class="home-services-copy">
-            <h2 class="band-title">I untangle the technical mess behind the work.</h2>
-          </div>
-          <ul class="chevron-list offer-lines">
-            <li>\(svgCheck)Technical Workflow Diagnostic — one problem, clearly mapped</li>
-            <li>\(svgCheck)Systems Cleanup &amp; Automation — repair and connect what you already use</li>
-            <li>\(svgCheck)Practical Tools &amp; Knowledge Systems — software no bigger than the job</li>
-          </ul>
-          <div class="band-actions home-services-actions">
-            <a class="btn btn-gold" href="/services">See services</a>
-            <a class="row-link" href="mailto:hello@kinnokilabs.com">\(svgMail)hello@kinnokilabs.com</a>
-          </div>
-        </div>
-      </section>
-
-      <section class="section reveal">
         <p class="eyebrow">Flagship app</p>
         <div class="bento bento-gold split-flagship">
           <div class="flagship-copy flagship-head">
@@ -1948,7 +1975,8 @@ private func homeMain() -> Node<HTML.BodyContext> {
       <section class="closing reveal">
         <p class="eyebrow">The studio</p>
         <p class="closing-quote">Built in Cape Breton, Nova Scotia. <span>I made forestry field maps. Several of the apps started on a rural mail route.</span></p>
-        <a class="btn btn-outline" href="/about">About the studio \(svgArrow)</a>
+        <a class="btn btn-outline" href="https://fakkeldy.ca/about/">About Dan Fakkeldy \(svgArrow)</a>
+        <div class="section-foot"><a class="row-link" href="https://fakkeldy.ca/services/">Work with me on a tender or a technical problem \(svgArrow)</a></div>
       </section>
     </main>
     """)
@@ -2012,7 +2040,7 @@ private func appsMain() -> Node<HTML.BodyContext> {
         <div><dt><span class="status-chip">App Store — 1.0</span></dt><dd>Download it now.</dd></div>
         <div><dt><span class="status-chip">Live browser map</span></dt><dd>Open it in any browser.</dd></div>
       </dl>
-      <p class="page-footnote"><a class="row-link" href="/gis/">GIS case study: the field work behind NS Marks The Spot \(svgArrow)</a></p>
+      <p class="page-footnote"><a class="row-link" href="https://fakkeldy.ca/maps/">My maps since 2013: the field work behind NS Marks The Spot \(svgArrow)</a></p>
     </main>
     """)
 }

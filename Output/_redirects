@@ -10,3 +10,13 @@
 /pointtupper/ /apps/nsmarksthespot/map/pointtupper 200
 /tenders https://fakkeldy.ca/tenders/ 301
 /tenders/* https://fakkeldy.ca/tenders/ 301
+/services https://fakkeldy.ca/services/ 301
+/services/* https://fakkeldy.ca/services/ 301
+/about https://fakkeldy.ca/about/ 301
+/about/* https://fakkeldy.ca/about/ 301
+/gis https://fakkeldy.ca/maps/ 301
+/gis/* https://fakkeldy.ca/maps/ 301
+/gas https://fakkeldy.ca/gas/ 301
+/gas/* https://fakkeldy.ca/gas/:splat 301
+/fishing https://fakkeldy.ca/fishing/ 301
+/fishing/* https://fakkeldy.ca/fishing/:splat 301

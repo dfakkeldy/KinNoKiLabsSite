@@ -57,6 +57,6 @@ test('hub links Gas Price Watch separately from the offline browser utilities', 
   renderToolsHub(root);
   const live = root.children.find(child => child.getAttribute('class') === 'tool-live-data');
   assert.ok(live);
-  assert.equal(live.querySelector('a').getAttribute('href'), '/gas/');
+  assert.equal(live.querySelector('a').getAttribute('href'), 'https://fakkeldy.ca/gas/');
   assert.match(live.textContent, /connection/i);
 });

@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
 
-test('Gas Price Watch is discoverable in the static sitemap and shared footer', () => {
-  assert.match(read('Sources/KinNoKiLabsSite/main.swift'), /"gas\/"/);
-  assert.match(read('Sources/KinNoKiLabsSite/Theme/KinNoKiTheme.swift'), /\("\/gas\/", "Gas Price Watch"\)/);
+test('Gas Price Watch moved to fakkeldy.ca and the shared footer links it there', () => {
+  assert.doesNotMatch(read('Sources/KinNoKiLabsSite/main.swift'), /"gas\/"/);
+  assert.match(read('Sources/KinNoKiLabsSite/Theme/KinNoKiTheme.swift'), /\("https:\/\/fakkeldy\.ca\/gas\/", "Gas Price Watch"\)/);
 });
 
 test('public privacy copy covers public price downloads and local zone choice', () => {

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-<p class="prose-meta"><span><strong>Effective date:</strong> October 18, 2026</span> <span><strong>Last updated:</strong> November 10, 2026</span></p>
+<p class="prose-meta"><span><strong>Effective date:</strong> October 18, 2026</span> <span><strong>Last updated:</strong> December 23, 2026</span></p>
 
 MacroMark and Turn Timer do not send your notes, templates or recordings to KinNoKi Labs. We do not operate app accounts or note servers, and we do not sell your personal data. We do not use third-party analytics trackers or advertising frameworks.
 
@@ -28,7 +28,7 @@ kinnokilabs.com is a static site with no accounts, no analytics, and no advertis
 
 - **[Web Tools](/tools/)** Preferences stay in browser storage on that device. The EPUB reader keeps the books you import in a browser database on that device only.
 - **[Games](/games/)** Progress, records, and sound preferences stay in that browser.
-- **[Gas Price Watch](/gas/)** Official prices and experimental estimates are downloaded from a public GitHub data feed, with a saved site snapshot as a fallback. Your zone choice stays in your browser and is not included in those requests. There are no accounts, location requests, submissions or trackers. GitHub and this site’s hosting receive the ordinary connection information associated with serving a public web request.
+- **[Gas Price Watch](https://fakkeldy.ca/gas/)** Now at fakkeldy.ca. Official prices and experimental estimates are downloaded from a public GitHub data feed, with a saved site snapshot as a fallback. Your zone choice stays in your browser and is not included in those requests. There are no accounts, location requests, submissions or trackers. GitHub and fakkeldy.ca’s hosting receive the ordinary connection information associated with serving a public web request.
 
 ### Listening and film
 
@@ -37,7 +37,7 @@ kinnokilabs.com is a static site with no accounts, no analytics, and no advertis
 
 ### Maps
 
-- **[Fishing map](/fishing/)** Your month, species, water and drive-from choices stay in that browser. The map library loads from `cdnjs.cloudflare.com` and the fonts from Google Fonts, like any web request. Directions open Google Maps or Apple Maps only when you tap them.
+- **[Fishing map](https://fakkeldy.ca/fishing/)** Now at fakkeldy.ca. Your month, species, water and drive-from choices stay in that browser. The map, its library and its fonts all load from fakkeldy.ca. Directions open Google Maps or Apple Maps only when you tap them.
 - **[NS Marks The Spot browser map](/apps/nsmarksthespot/map/)** Maps you import, saved setups, and any position this device reports stay in that browser. Map tiles and layer data are fetched from the public sources named in each layer’s attribution; those requests carry only the ordinary information any web request carries. Tax-sale listings never show owner names.
 - **[Address and driveway map](/poker)** Its address search, driveway traces, and offline pack stay in that browser only; no resident names. Aerial imagery is not stored offline. Clearing this site’s data removes it.
 

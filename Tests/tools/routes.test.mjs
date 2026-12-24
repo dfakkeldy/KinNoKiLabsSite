@@ -42,9 +42,7 @@ const toolPages = [
 ];
 
 const expectedNavigation = [
-  ['/services', 'Services'],
   ['/apps', 'Apps'],
-  ['/about', 'About'],
   ['/learn', 'Learn'],
   ['/games', 'Games'],
   ['/tools', 'Tools'],

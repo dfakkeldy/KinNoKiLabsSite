@@ -28,20 +28,25 @@ test('publishes the short Nova Scotia tax-sale hub route', () => {
 });
 
 test('keeps only upcoming posted dates in the current sale desk', () => {
-  assert.match(generated, /<span class="tax-desk-day">23<\/span>/);
-  assert.match(generated, /November<\/strong><small>Victoria County · public auction, 11:00 a\.m\.<\/small>/);
-  assert.match(generated, /<strong>Dec 8<\/strong> CBRM · public auction, Sydney/);
-  assert.match(generated, /Upcoming dates checked November 10, 2026 on the municipal schedule pages/);
-  assert.equal(generated.match(/class="tax-date-card reveal"/g)?.length, 2);
-  assert.match(generated, /Monday, November 23 at 11:00 a\.m\./);
-  assert.match(generated, /St\. Mark’s Masonic Lodge, 24 Queen Street, Baddeck/);
-  assert.match(generated, /Tuesday, December 8; registration at 10:00 a\.m\., bidding at 11:00 a\.m\./);
-  assert.match(generated, /Centre 200 Main Concourse, 481 George Street, Sydney/);
-  assert.match(generated, /https:\/\/victoriacounty\.com\/property-tax-sale-notice\//);
-  assert.match(generated, /https:\/\/cbrm\.ns\.ca\/business\/property-sales-management\/tax-sales\//);
+  assert.match(generated, /<span class="tax-desk-day">14<\/span>/);
+  assert.match(generated, /January<\/strong><small>District of St\. Mary’s · public auction, 11:00 a\.m\.<\/small>/);
+  assert.match(generated, /<strong>Feb 5<\/strong> Shelburne district · tenders due 4:00 p\.m\./);
+  assert.match(generated, /<strong>Feb 18<\/strong> Town of Pictou · time not posted yet/);
+  const checked = generated.match(/Upcoming dates checked (\w+ \d+, \d{4}) on the municipal schedule pages/)?.[1];
+  assert.equal(checked, 'December 23, 2026');
+  const upcoming = [...generated.matchAll(/class="tax-date-card reveal">[\s\S]*?<span>([A-Z]{3})<\/span><strong>(\d+)<\/strong><small>(\d{4})<\/small>/g)]
+    .map(([, month, day, year]) => new Date(`${month} ${day}, ${year}`));
+  assert.equal(upcoming.length, 3);
+  for (const date of upcoming) assert.ok(date > new Date(checked), `${date.toDateString()} had passed when the page was checked`);
+  assert.match(generated, /Thursday, January 14 at 11:00 a\.m\./);
+  assert.match(generated, /8296 Highway 7, Sherbrooke/);
+  assert.match(generated, /Friday, February 5; tender bids due by 4:00 p\.m\./);
+  assert.match(generated, /https:\/\/www\.saint-marys\.ca\/tax-sale\.html/);
+  assert.match(generated, /https:\/\/www\.municipalityofshelburne\.ca\/tax-sale\//);
+  assert.match(generated, /https:\/\/www\.townofpictou\.ca\/tax-sales/);
   assert.match(generated, /Lists change until the sale\./);
-  assert.match(generated, /<span>Next sale · November 23<\/span><strong>Victoria County tax-sales page<\/strong>/);
-  assert.match(generated, /<span>Next sale · December 8<\/span><strong>CBRM tax-sales page<\/strong>/);
+  assert.match(generated, /<span>Next sale · January 14<\/span><strong>St\. Mary’s tax-sales page<\/strong>/);
+  assert.match(generated, /<span>Next sale · February 5<\/span><strong>Shelburne tax-sales page<\/strong>/);
   assert.doesNotMatch(generated, /tenders close 12:00 noon<\/small>/);
   assert.doesNotMatch(generated, /25 current mapped PIDs across two notices/);
 });
@@ -49,14 +54,16 @@ test('keeps only upcoming posted dates in the current sale desk', () => {
 test('presents passed sale dates as past without claiming outcomes', () => {
   assert.equal(
     generated.match(/class="tax-date-card tax-date-past reveal"/g)?.length,
-    5,
+    8,
   );
   // Each past row is marked passed; where its results live is said once,
   // in the heading over the list.
-  assert.equal(generated.match(/<p class="tax-status">Sale date passed<\/p>/g)?.length, 5);
+  assert.equal(generated.match(/<p class="tax-status">Sale date passed<\/p>/g)?.length, 8);
   assert.equal(generated.match(/Recent sale dates · results on each municipality’s page/g)?.length, 1);
-  // The three oldest fold under the two most recent; none is removed.
-  assert.match(theme, /<details class="tax-past-more">\s*<summary>Earlier sale dates · 3 more<\/summary>/);
+  // The five oldest fold under the three most recent; none is removed.
+  assert.match(theme, /<details class="tax-past-more">\s*<summary>Earlier sale dates · 5 more<\/summary>/);
+  assert.match(generated, /Advertised for Tuesday, December 8 at 11:00 a\.m\./);
+  assert.match(generated, /Advertised for Monday, November 23 at 11:00 a\.m\./);
   assert.match(generated, /Advertised for Tuesday, September 15; tenders closed at 10:00 a\.m\./);
   assert.match(generated, /Advertised for Monday, September 14; tenders closed at 12:00 noon/);
   assert.match(generated, /Advertised for Monday, August 31; tenders closed at 1:00 p\.m\./);
@@ -68,7 +75,7 @@ test('presents passed sale dates as past without claiming outcomes', () => {
   assert.match(generated, /https:\/\/annapoliscounty\.ca\/tax-finance\/tax-sale/);
   assert.match(generated, /https:\/\/www\.halifax\.ca\/home-property\/property-taxes\/tax-sale/);
   assert.match(generated, /https:\/\/invernesscounty\.ca\/services\/finance-taxation\/tax-sales\//);
-  assert.match(generated, /https:\/\/www\.discovermiddleton\.ca\/property-tax-sale-information/);
+  assert.match(generated, /https:\/\/middleton\.ca\/about\/tax-water-bills\/property-tax-sale-information\//);
   assert.doesNotMatch(generated, /\b(?:un)?sold\b/i);
 });
 

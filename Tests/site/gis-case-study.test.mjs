@@ -131,7 +131,8 @@ test('records authorship, transformation, and visible-layer rights for every exa
 
 test('cross-links the case study from services, apps, and NS Marks The Spot', () => {
   assert.match(generatedServices, /href="\/gis\/">Explore the GIS case study/);
-  assert.match(generatedApps, /href="\/gis\/">GIS case study/);
+  // The case study moved to fakkeldy.ca/maps/; /gis redirects there.
+  assert.match(generatedApps, /href="https:\/\/fakkeldy\.ca\/maps\/">My maps since 2013/);
   assert.match(
     generatedNsMarks,
     /href="\/gis\/">Read the GIS case study/,

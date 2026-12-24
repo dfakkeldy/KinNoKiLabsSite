@@ -235,13 +235,12 @@ test('the short /fishmap URL serves the focused fishing map without redirecting'
     }
     assert.doesNotMatch(redirects, /\/fishing\.html 200/);
 
-    // /fishing/ stays the static Strait and Bras d'Or map from #272. Pages
-    // follows _redirects even where a static asset matches, so no rule may
-    // name /fishing or anything under it.
-    assert.doesNotMatch(redirects, /^\/fishing(?:\/|\s)/m, `${root}/_redirects must not rewrite /fishing`);
-    assert.ok(
-      existsSync(new URL(`../../${root}/fishing/index.html`, import.meta.url)),
-      `${root} must keep the static fishing page at /fishing/`,
+    // /fishing was the static Strait and Bras d'Or map from #272. It moved to
+    // fakkeldy.ca, so its only rules send people there, never to this map.
+    assert.deepEqual(
+      redirects.split('\n').filter((line) => /^\/fishing(?:\/|\s)/.test(line)),
+      ['/fishing https://fakkeldy.ca/fishing/ 301', '/fishing/* https://fakkeldy.ca/fishing/:splat 301'],
+      `${root}/_redirects must send /fishing only to fakkeldy.ca`,
     );
 
     // The pinned copy gains fishing.html with the NS Marks source that adds it.
