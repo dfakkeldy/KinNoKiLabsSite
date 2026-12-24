@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { constants, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -55,7 +55,7 @@ function writeJSON(file, value) {
   writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
 }
 
-function makeFixture() {
+function buildTemplate() {
   const base = mkdtempSync(path.join(os.tmpdir(), 'paired-cover-sync-test.'));
   const booksRepo = path.join(base, 'books-repo');
   const output = path.join(base, 'output');
@@ -211,6 +211,25 @@ function treeHash(directory) {
 }
 
 test('paired cover sync fails closed for every reviewed negative contract', async (t) => {
+  // Build and commit the 19 books once. Each case gets a separate writable
+  // tree, Git index and manifest, including cases that intentionally corrupt them.
+  const template = buildTemplate();
+  t.after(() => rmSync(template.base, { recursive: true, force: true }));
+  function makeFixture() {
+    const base = mkdtempSync(path.join(os.tmpdir(), 'paired-cover-case.'));
+    try {
+      cpSync(template.base, base, { recursive: true, mode: constants.COPYFILE_FICLONE });
+      const manifestPath = path.join(base, 'manifest.json');
+      return {
+        base, booksRepo: path.join(base, 'books-repo'), output: path.join(base, 'output'),
+        manifestPath, manifest: JSON.parse(readFileSync(manifestPath, 'utf8')),
+      };
+    } catch (error) {
+      rmSync(base, { recursive: true, force: true });
+      throw error;
+    }
+  }
+
   await t.test('installs every receipt family and is byte-identical when repeated', () => {
     const f = makeFixture();
     try {
