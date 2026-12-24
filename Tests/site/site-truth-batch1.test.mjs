@@ -3,8 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
 // Factual corrections from the October 2026 site review: Routey is
-// discontinued, source licences vary, the tender PDF claim matches what the
-// builder checks, unknown paths get a real 404, and static apps are in the
+// discontinued, source licences vary, unknown paths get a real 404, and static apps are in the
 // sitemap.
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -13,7 +12,6 @@ const theme = read('Sources/KinNoKiLabsSite/Theme/KinNoKiTheme.swift');
 const home = read('Output/index.html');
 const apps = read('Output/apps/index.html');
 const support = read('Output/support/index.html');
-const tenders = read('Output/tenders/index.html');
 const routey = read('Output/apps/routey/index.html');
 const sitemap = read('Output/sitemap.xml');
 const feed = read('Output/feed.rss');
@@ -54,15 +52,19 @@ test('open-source claims say the source is public and licences vary', () => {
   assert.match(apps, /Source is public on GitHub; licences vary\./);
 });
 
-test('tender hub claims a tagged, accessible PDF and presents closed briefs as worked examples', () => {
-  assert.doesNotMatch(tenders, /PDF\/UA/);
-  assert.match(tenders, /tender-starter-guide\.pdf — tagged, accessible PDF/);
-  assert.doesNotMatch(tenders, /Check back later/);
-  assert.doesNotMatch(tenders, /showcase of current Nova Scotia/);
-  assert.match(tenders, /closed worked examples/);
-  assert.match(tenders, /Request a free custom preview/);
-  assert.match(tenders, /I take a limited number of requests each month\./);
-  assert.doesNotMatch(tenders, /while testing/);
+test('the tender pages are gone and their old addresses go to fakkeldy.ca', () => {
+  assert.ok(!existsSync(new URL('../../Output/tenders', import.meta.url)), 'Output/tenders must not be published');
+  const redirects = read('Output/_redirects');
+  assert.match(redirects, /^\/tenders https:\/\/fakkeldy\.ca\/tenders\/ 301$/m);
+  assert.match(redirects, /^\/tenders\/\* https:\/\/fakkeldy\.ca\/tenders\/ 301$/m);
+  assert.doesNotMatch(sitemap, /\/tenders/);
+  for (const page of ['index.html', 'services/index.html', 'about/index.html', 'apps/index.html', '404.html']) {
+    assert.doesNotMatch(read(`Output/${page}`), /\/tenders|Tender Starter|worked tender/i, page);
+  }
+});
+
+test('generated styles match the source CSS', () => {
+  assert.equal(read('Output/styles.css'), read('Resources/styles.css'));
 });
 
 test('about and services name Dan, with no photo of him', () => {
@@ -99,7 +101,7 @@ test('sitemap lists the static Listening Rooms, NS Marks map and fishing map rou
 
 test('the footer site map links the Fiction Listening Room and Tax Sale Hub', () => {
   assert.match(sitemap, /<loc>https:\/\/kinnokilabs\.com\/taxsale<\/loc>/);
-  for (const html of [home, apps, support, tenders]) {
+  for (const html of [home, apps, support]) {
     const footer = html.slice(html.indexOf('class="site-footer"'));
     assert.match(footer, /<a href="\/fiction\/">Fiction Listening Room<\/a>/);
     assert.match(footer, /<a href="\/taxsale\/">Tax Sale Hub<\/a>/);

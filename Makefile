@@ -14,7 +14,7 @@
 
 PUBLISH_BIN ?= publish
 
-.PHONY: publish preview generate clean test test-listen test-fiction test-games test-tools test-site test-gas-price-watch listen-catalog paired-covers cover-thumbnails sync-ns-marks-web sync-turn-timer-web tender-pack
+.PHONY: publish preview generate clean test test-listen test-fiction test-games test-tools test-site test-gas-price-watch listen-catalog paired-covers cover-thumbnails sync-ns-marks-web sync-turn-timer-web
 
 generate:
 	@generation_epochs="$$(node Tools/prepare-deterministic-publish.mjs)" && \
@@ -23,7 +23,6 @@ generate:
 		KINNOKI_RSS_DATE_EPOCH="$$1" \
 		KINNOKI_APPS_SECTION_DATE_EPOCH="$$2" \
 		KINNOKI_POSTS_SECTION_DATE_EPOCH="$$3" \
-		KINNOKI_TENDERS_SECTION_DATE_EPOCH="$$4" \
 		$(PUBLISH_BIN) generate
 
 publish: generate
@@ -39,7 +38,6 @@ preview:
 		KINNOKI_RSS_DATE_EPOCH="$$1" \
 		KINNOKI_APPS_SECTION_DATE_EPOCH="$$2" \
 		KINNOKI_POSTS_SECTION_DATE_EPOCH="$$3" \
-		KINNOKI_TENDERS_SECTION_DATE_EPOCH="$$4" \
 		publish run
 
 clean:
@@ -80,10 +78,3 @@ sync-ns-marks-web:
 
 sync-turn-timer-web:
 	node Tools/sync-turn-timer-web.mjs
-
-TENDER_PACK_PYTHON ?= python3
-TENDER_PACK_SOFFICE ?= soffice
-
-tender-pack:
-	TENDER_PACK_SOFFICE="$(TENDER_PACK_SOFFICE)" \
-	$(TENDER_PACK_PYTHON) Tools/build-tender-demo-pack.py

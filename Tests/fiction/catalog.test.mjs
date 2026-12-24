@@ -1,8 +1,8 @@
 /* Contract for the hand-maintained Fiction Listening Room catalog.
 
-   Resources/fiction/books.json has no generator — it is curated the way
-   Content/tenders is — so these assertions are the gate that keeps a
-   half-finished entry from reaching the page. The important one is the
+   Resources/fiction/books.json has no generator — it is curated by
+   hand, so these assertions are the gate that keeps a half-finished
+   entry from reaching the page. The important one is the
    audio gate: a book may only claim `audio.status: "available"` when the
    entire streaming contract is present, so the day narration lands the
    player turns on with real chapter times and a real sidecar or the

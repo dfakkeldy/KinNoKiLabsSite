@@ -43,7 +43,7 @@ private struct KinNoKiHTMLFactory: HTMLFactory {
             .body(
                 .class("page-home"),
                 siteHeader(active: ""),
-                homeMain(workedTenderPath: workedTenderPath(in: context)),
+                homeMain(),
                 siteFooter()
             )
         )
@@ -63,33 +63,20 @@ private struct KinNoKiHTMLFactory: HTMLFactory {
                 siteHead(for: section, context: context, titleOverride: "Posts"),
                 .body(.class("page-section"), siteHeader(active: navSection(for: section.path.string)), postsListMain(section), siteFooter())
             )
-        case .tenders:
-            let records = try section.items.map { try TenderRecord(item: $0) }
-            return HTML(
-                .lang(context.site.language),
-                siteHead(for: section, context: context, titleOverride: "Tender Starter Showcase"),
-                .body(
-                    .class("page-section page-tenders"),
-                    siteHeader(active: navSection(for: section.path.string)),
-                    tenderShowcaseMain(records: records),
-                    siteFooter()
-                )
-            )
         }
     }
 
     func makeItemHTML(for item: Item<Site>, context: PublishingContext<Site>) throws -> HTML {
         let isEcho = item.path.string == "apps/echo"
-        let tender = item.sectionID == .tenders ? try TenderRecord(item: item) : nil
         return HTML(
             .lang(context.site.language),
-            siteHead(for: item, context: context, titleOverride: tender?.pageTitle),
+            siteHead(for: item, context: context),
             .body(
-                .class(tender != nil ? "page-item page-tender-detail" : "page-item"),
+                .class("page-item"),
                 siteHeader(active: navSection(for: item.path.string)),
                 .if(item.sectionID == .apps,
                     isEcho ? echoDetailMain() : appItemMain(item),
-                    else: tender.map { tenderDetailMain(record: $0) } ?? postDetailMain(item, site: context.site)),
+                    else: postDetailMain(item, site: context.site)),
                 siteFooter()
             )
         )
@@ -122,7 +109,7 @@ private struct KinNoKiHTMLFactory: HTMLFactory {
         case "tools/unit-converter": main = toolsMain(page: "unit-converter")
         case "tools/click-counter":   main = toolsMain(page: "click-counter")
         case "tools/passphrase":     main = toolsMain(page: "passphrase")
-        case "services":          main = servicesMain(tenderCount: context.sections[.tenders].items.count)
+        case "services":          main = servicesMain()
         case "gis":               main = gisCaseStudyMain()
         case "shakespeare":       main = shakespeareCollectionMain()
         case "shakespeare/merchant-of-venice":
@@ -131,7 +118,7 @@ private struct KinNoKiHTMLFactory: HTMLFactory {
             main = shakespeareMidsummerMain()
         case "learn":             main = learnMain()
         case "taxsale":           main = taxSaleHubMain()
-        case "about":             main = aboutMain(workedTenderPath: workedTenderPath(in: context))
+        case "about":             main = aboutMain()
         case "support":           main = supportMain()
         default:                  main = proseMain(page)
         }
@@ -340,7 +327,7 @@ private let primaryNavigation: [NavItem] = [
 private func navSection(for path: String) -> String {
     let first = path.split(separator: "/").first.map(String.init) ?? ""
     switch first {
-    case "services", "gis", "tenders":
+    case "services", "gis":
         return "/services"
     case "apps", "support", "taxsale", "testflight", "nsmarksthespot-privacy":
         return "/apps"
@@ -527,7 +514,6 @@ private func siteFooter() -> Node<HTML.BodyContext> {
                 footerColumn("Work with me", [
                     ("/services", "Services"),
                     ("/gis/", "GIS case study"),
-                    ("/tenders/", "Tender Starter Showcase"),
                 ]),
                 footerColumn("Apps", [
                     ("/apps/echo", "Echo"),
@@ -607,7 +593,7 @@ private func notFoundMain() -> Node<HTML.BodyContext> {
         <p class="page-lede">The link may be old, or the address may have a typo. These are the main places to go from here.</p>
       </header>
       <div class="row-list" id="not-found-rows">
-        <a class="support-row" href="/services" data-sections="services gis tenders"><span class="support-row-text"><span>Services</span><span class="support-row-sub">Work with me on a technical problem</span></span>\(svgRowChevron)</a>
+        <a class="support-row" href="/services" data-sections="services gis"><span class="support-row-text"><span>Services</span><span class="support-row-sub">Work with me on a technical problem</span></span>\(svgRowChevron)</a>
         <a class="support-row" href="/apps" data-sections="apps testflight"><span class="support-row-text"><span>Apps</span><span class="support-row-sub">Apps for Apple devices and the browser</span></span>\(svgRowChevron)</a>
         <a class="support-row" href="/support" data-sections="support"><span class="support-row-text"><span>Support</span><span class="support-row-sub">Help pages for each app</span></span>\(svgRowChevron)</a>
         <a class="support-row" href="/learn" data-sections="learn listen fiction shakespeare"><span class="support-row-text"><span>Learn</span><span class="support-row-sub">Learning audiobooks to listen to</span></span>\(svgRowChevron)</a>
@@ -1821,12 +1807,11 @@ private func iconChevronDim<Ctx>() -> Node<Ctx> {
     .raw(#"<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="chevron-dim" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>"#)
 }
 
-/// Shared with TenderShowcase.swift for its back link.
 func iconArrowBack<Ctx>() -> Node<Ctx> {
     .raw(#"<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>"#)
 }
 
-/// The at-rest "this card is a link" cue on post and tender cards.
+/// The at-rest "this card is a link" cue on post cards.
 func iconArrowForward<Ctx>() -> Node<Ctx> {
     .raw(#"<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>"#)
 }
@@ -1842,12 +1827,7 @@ private let svgMail = #"<svg width="15" height="15" viewBox="0 0 24 24" fill="no
 private let svgRowChevron = #"<svg class="row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>"#
 private let svgGitHub = #"<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>"#
 
-private func workedTenderPath(in context: PublishingContext<KinNoKiLabsSite>) -> String {
-    let workedTender = context.sections[.tenders].items.first { $0.metadata.featuredPack == true }
-    return workedTender?.path.absoluteString ?? "/tenders/"
-}
-
-private func homeMain(workedTenderPath: String) -> Node<HTML.BodyContext> {
+private func homeMain() -> Node<HTML.BodyContext> {
     let studioLocation = "Independent technical studio · Nova Scotia"
     return .raw("""
     <main id="main" tabindex="-1" class="site-main">
@@ -1886,8 +1866,6 @@ private func homeMain(workedTenderPath: String) -> Node<HTML.BodyContext> {
           </ul>
           <div class="band-actions home-services-actions">
             <a class="btn btn-gold" href="/services">See services</a>
-            <a class="row-link" href="\(workedTenderPath)">See a worked tender \(svgArrow)</a>
-            <p class="band-note">I worked in bid rooms on estimates and tender paperwork.</p>
             <a class="row-link" href="mailto:hello@kinnokilabs.com">\(svgMail)hello@kinnokilabs.com</a>
           </div>
         </div>
@@ -2039,14 +2017,7 @@ private func appsMain() -> Node<HTML.BodyContext> {
     """)
 }
 
-private func servicesMain(tenderCount: Int) -> Node<HTML.BodyContext> {
-    let countFormatter = NumberFormatter()
-    countFormatter.locale = Locale(identifier: "en_CA")
-    countFormatter.numberStyle = .spellOut
-    let tenderCountText = countFormatter.string(from: NSNumber(value: tenderCount)) ?? String(tenderCount)
-    let tenderProof = tenderCount == 0
-        ? "In the Tender Starter Showcase, I explain how I turn a public tender into a starting brief."
-        : "In the Tender Starter Showcase, I show how I turned \(tenderCountText) public tenders into starting briefs with links to the official notices and questions to check first."
+private func servicesMain() -> Node<HTML.BodyContext> {
     return .raw("""
     <main id="main" tabindex="-1" class="site-main page">
       <section class="services-hero-grid">
@@ -2120,22 +2091,13 @@ private func servicesMain(tenderCount: Int) -> Node<HTML.BodyContext> {
       </section>
 
       <div class="proof-grid">
-        <section class="reveal tender-proof-callout">
+        <section class="reveal proof-callout">
           <div>
             <p class="eyebrow">Proof of work · GIS</p>
             <h2>From a 2013 field map to today's maps.</h2>
             <p>I used records, imagery, field observations, and public data to make useful maps. I show what the sources could tell me and where I was unsure.</p>
           </div>
           <a class="btn btn-outline btn-md" href="/gis/">Explore the GIS case study</a>
-        </section>
-
-        <section class="reveal tender-proof-callout">
-          <div>
-            <p class="eyebrow">Proof of work · Tenders</p>
-            <h2>Start with a worked tender.</h2>
-            <p>\(tenderProof)</p>
-          </div>
-          <a class="btn btn-outline btn-md" href="/tenders/">Explore the Tender Starter Showcase</a>
         </section>
       </div>
 
@@ -2326,7 +2288,7 @@ private func gisCaseStudyMain() -> Node<HTML.BodyContext> {
     """)
 }
 
-private func aboutMain(workedTenderPath: String) -> Node<HTML.BodyContext> {
+private func aboutMain() -> Node<HTML.BodyContext> {
     .raw("""
     <main id="main" tabindex="-1" class="site-main page">
       <header class="page-head">
@@ -2356,7 +2318,7 @@ private func aboutMain(workedTenderPath: String) -> Node<HTML.BodyContext> {
 
       <section class="reveal page-block story">
         <p class="eyebrow">Background</p>
-        <p class="story-lead">Before KinNoKi Labs, I worked in bid rooms on estimates and <a class="link-quiet" href="\(workedTenderPath)">tender paperwork</a>. I also made forestry field maps. Several of <a class="link-quiet" href="/apps">these apps</a> started on a rural mail route.</p>
+        <p class="story-lead">Before KinNoKi Labs, I worked in bid rooms on estimates and tender paperwork. I also made forestry field maps. Several of <a class="link-quiet" href="/apps">these apps</a> started on a rural mail route.</p>
         <p class="story-body">That mix keeps the work honest. I know what it costs to quote work against a deadline with the numbers scattered across old jobs, and I know what a tool has to survive to earn its place on a busy day: patchy signal, repeated paperwork, and no patience for software that gets in the way.</p>
       </section>
 
