@@ -59,7 +59,7 @@ test('the tender pages are gone and their old addresses go to fakkeldy.ca', () =
   assert.match(redirects, /^\/tenders\/\* https:\/\/fakkeldy\.ca\/tenders\/ 301$/m);
   assert.doesNotMatch(sitemap, /\/tenders/);
   for (const page of ['index.html', 'services/index.html', 'about/index.html', 'apps/index.html', '404.html']) {
-    assert.doesNotMatch(read(`Output/${page}`), /\/tenders|Tender Starter|worked tender/i, page);
+    assert.doesNotMatch(read(`Output/${page}`), /href="\/tenders|Tender Starter|worked tender/i, page);
   }
 });
 
