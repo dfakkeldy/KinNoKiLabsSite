@@ -102,8 +102,7 @@ a task branch and a PR instead.
 This site is the home of the iPhone apps. Since December 2026 Dan's other work
 lives at https://fakkeldy.ca: `/tenders/`, `/services/`, `/about/`, `/maps/`
 (was `/gis`), `/gas/` and `/fishing/`. `Resources/_redirects` sends every old
-address there, and fakkeldy-site's `tests/moved-pages.json` lists them all and
-checks them. Don't add those pages, or links to their old addresses, here.
+address there, and that site's own tests check them all. Don't add those pages, or links to their old addresses, here.
 The old `/services`, `/about`, `/gis`, `/gas` and `/fishing` files stay for now
 so the move is easy to undo; nobody can reach them.
 

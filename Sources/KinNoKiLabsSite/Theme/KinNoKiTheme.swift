@@ -225,7 +225,10 @@ private func siteHead<L: Location>(
     let isIndex = location.path.string.isEmpty
     let baseTitle = titleOverride ?? location.title
     let pageTitle = isIndex ? site.name : "\(baseTitle) — \(site.name)"
-    let description = location.description.isEmpty ? site.description : location.description
+    // The site description also heads the feed, so it stays as subscribers know it.
+    let description = location.description.isEmpty
+        ? "KinNoKi Labs makes apps for iPhone, iPad, Apple Watch and Mac, plus free audiobooks, games and tools for the browser."
+        : location.description
     let url = site.url(for: location.path)
     // Share previews: pages without their own image get the 1200x630 card,
     // and an SVG app icon is swapped for its PNG twin, since Facebook,
@@ -728,7 +731,7 @@ private func taxSaleHubMain() -> Node<HTML.BodyContext> {
                       <p class="tax-status">Posted · Public auction</p>
                       <h3>Municipality of the District of St. Mary’s</h3>
                       <p><strong>Thursday, January 14 at 11:00 a.m.</strong><br>8296 Highway 7, Sherbrooke</p>
-                      <p class="tax-date-detail">Property list posted, dated December 22</p>
+                      <p class="tax-date-detail">Property list posted, as of December 22</p>
                     </div>
                     <div class="tax-date-actions">
                       <a href="https://www.saint-marys.ca/tax-sale.html">Official St. Mary’s page <span aria-hidden="true">↗</span></a>
@@ -1973,7 +1976,7 @@ private func homeMain() -> Node<HTML.BodyContext> {
         <p class="eyebrow">The studio</p>
         <p class="closing-quote">Built in Cape Breton, Nova Scotia. <span>I made forestry field maps. Several of the apps started on a rural mail route.</span></p>
         <a class="btn btn-outline" href="https://fakkeldy.ca/about/">About Dan Fakkeldy \(svgArrow)</a>
-        <p class="page-footnote"><a class="row-link" href="https://fakkeldy.ca/services/">Work with me on a tender or a technical problem \(svgArrow)</a></p>
+        <div class="section-foot"><a class="row-link" href="https://fakkeldy.ca/services/">Work with me on a tender or a technical problem \(svgArrow)</a></div>
       </section>
     </main>
     """)
