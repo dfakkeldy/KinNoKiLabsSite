@@ -1,4 +1,4 @@
-const CACHE = 'kinnoki-tools-v4';
+const CACHE = 'kinnoki-tools-v5';
 const CACHE_PREFIX = 'kinnoki-tools-';
 const PRECACHE = [
   '/tools/',

@@ -63,6 +63,23 @@ test('the tender pages are gone and their old addresses go to fakkeldy.ca', () =
   }
 });
 
+test('the other pages that moved redirect straight to fakkeldy.ca, and nothing here links their old addresses', () => {
+  const redirects = read('Output/_redirects');
+  assert.equal(redirects, read('Resources/_redirects'));
+  const moved = { services: 'services/', about: 'about/', gis: 'maps/', gas: 'gas/', fishing: 'fishing/' };
+  for (const [old, page] of Object.entries(moved)) {
+    const splat = ['gas', 'fishing'].includes(old) ? ':splat' : '';
+    assert.ok(redirects.includes(`\n/${old} https://fakkeldy.ca/${page} 301\n`), old);
+    assert.ok(redirects.includes(`\n/${old}/* https://fakkeldy.ca/${page}${splat} 301\n`), `${old}/*`);
+    assert.doesNotMatch(sitemap, new RegExp(`kinnokilabs\\.com/${old}[/<]`), old);
+  }
+  for (const page of ['index.html', 'apps/index.html', 'support/index.html', 'taxsale/index.html', 'privacy/index.html', '404.html']) {
+    const html = read(`Output/${page}`);
+    assert.doesNotMatch(html, /href="\/(?:services|about|gis|gas|fishing)[/"#]/, page);
+    assert.match(html, /Made by <a href="https:\/\/fakkeldy\.ca\/">Dan Fakkeldy<\/a>/, page);
+  }
+});
+
 test('generated styles match the source CSS', () => {
   assert.equal(read('Output/styles.css'), read('Resources/styles.css'));
 });
@@ -91,8 +108,8 @@ test('a top-level 404 page exists with site chrome, noindex, and no canonical', 
   assert.doesNotMatch(sitemap, /404/);
 });
 
-test('sitemap lists the static Listening Rooms, NS Marks map and fishing map routes', () => {
-  for (const path of ['listen/', 'fiction/', 'apps/nsmarksthespot/map/', 'fishing/']) {
+test('sitemap lists the static Listening Rooms and NS Marks map routes', () => {
+  for (const path of ['listen/', 'fiction/', 'apps/nsmarksthespot/map/']) {
     assert.match(sitemap, new RegExp(`<loc>https://kinnokilabs\\.com/${path.replaceAll('/', '\\/')}</loc>`));
     assert.ok(existsSync(new URL(`../../Output/${path}index.html`, import.meta.url)), `${path} must be a real page`);
   }
@@ -105,6 +122,6 @@ test('the footer site map links the Fiction Listening Room and Tax Sale Hub', ()
     const footer = html.slice(html.indexOf('class="site-footer"'));
     assert.match(footer, /<a href="\/fiction\/">Fiction Listening Room<\/a>/);
     assert.match(footer, /<a href="\/taxsale\/">Tax Sale Hub<\/a>/);
-    assert.match(footer, /<a href="\/fishing\/">Fishing map<\/a>/);
+    assert.match(footer, /<a href="https:\/\/fakkeldy\.ca\/fishing\/">Fishing map<\/a>/);
   }
 });

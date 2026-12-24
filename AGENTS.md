@@ -39,8 +39,7 @@ a task branch and a PR instead.
   `apps/routey` is on it (Routey is discontinued). Add a page here instead of
   deleting it when something still links to it.
 - `KinNoKiLabsSite.staticSitemapPaths` adds hand-authored static pages under
-  `Resources/` that Publish can't see (`/listen/`, `/fiction/`, `/gas/`
-  (Gas Price Watch), the NS Marks map). Add new static apps here. Generation
+  `Resources/` that Publish can't see (`/listen/`, `/fiction/`, the NS Marks map). Add new static apps here. Generation
   fails if a listed page's `index.html` is missing from `Output/`.
 - A publish step writes `Output/404.html` from the theme (`noindex`, no
   canonical). Keep it: without a top-level `404.html`, Cloudflare Pages serves
@@ -64,8 +63,7 @@ a task branch and a PR instead.
   `Tools/ns-marks-web-source.json` and promoted by
   `.github/workflows/promote-ns-marks-web.yml`, which opens a PR but never
   merges it.
-- Gas Price Watch: public page at `/gas/` from `Resources/gas/` (never
-  hand-edit `Output/gas/`); hourly updater is
+- Gas Price Watch: the public page is https://fakkeldy.ca/gas/; the hourly updater is
   `.github/workflows/refresh-gas-price-watch.yml`; public JSON/prediction
   history lives on the separate `gas-price-watch-data` branch (excluded from
   Cloudflare preview rebuilds); engine/docs under `Tools/gas-price-watch/`
@@ -99,11 +97,19 @@ a task branch and a PR instead.
 - Games, tools, and listening rooms keep all state in the browser
   (localStorage or IndexedDB). Nothing is uploaded.
 
-## Tender pages moved
+## Pages that moved to fakkeldy.ca
 
-The tender examples live at https://fakkeldy.ca/tenders/
-since December 2026. `Resources/_redirects` sends every old `/tenders` address there.
-Don't add tender pages or tender services here.
+This site is the home of the iPhone apps. Since December 2026 Dan's other work
+lives at https://fakkeldy.ca: `/tenders/`, `/services/`, `/about/`, `/maps/`
+(was `/gis`), `/gas/` and `/fishing/`. `Resources/_redirects` sends every old
+address there, and fakkeldy-site's `tests/moved-pages.json` lists them all and
+checks them. Don't add those pages, or links to their old addresses, here.
+The old `/services`, `/about`, `/gis`, `/gas` and `/fishing` files stay for now
+so the move is easy to undo; nobody can reach them.
+
+The Gas Price Watch data still comes from this repository: the hourly workflow
+and `Tools/gas-price-watch/` stay here, and fakkeldy.ca reads the
+`gas-price-watch-data` branch.
 
 ## Agent work on GitHub
 

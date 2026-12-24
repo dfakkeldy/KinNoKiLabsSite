@@ -29,7 +29,7 @@ export function renderToolsHub(root) {
     element('div', { class: 'tool-hub-grid', ownerDocument: doc }, ...cards),
     element('p', { class: 'eyebrow tool-live-eyebrow', text: 'Live data', ownerDocument: doc }),
     element('section', { class: 'tool-live-data', 'data-tool': 'gas', ownerDocument: doc },
-      element('h2', { ownerDocument: doc }, element('a', { href: '/gas/', text: 'Gas Price Watch', ownerDocument: doc })),
+      element('h2', { ownerDocument: doc }, element('a', { href: 'https://fakkeldy.ca/gas/', text: 'Gas Price Watch', ownerDocument: doc })),
       element('p', { text: 'Official Nova Scotia gasoline prices and experimental rolling estimates.', ownerDocument: doc }),
       element('span', { class: 'tool-online-chip', text: 'Needs a connection for the latest prices', ownerDocument: doc }))
   );

@@ -23,17 +23,12 @@ const generatedAbout = readFileSync(
   'utf8',
 );
 
-test('positions KinNoKi as a general technical problem-solving studio', () => {
-  const expectedDescription =
-    'KinNoKi Labs solves messy technical and operational problems with practical systems, automation, and custom software.';
-
-  assert.match(site, new RegExp(expectedDescription.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(homeContent, new RegExp(expectedDescription.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(theme, /Independent technical studio · Nova Scotia/);
-  assert.match(
-    generatedHome,
-    /I solve messy technical and operational problems — from spreadsheets, documents, websites, and disconnected tools/,
-  );
+test('positions KinNoKi as the home of the apps, made by Dan Fakkeldy', () => {
+  // The feed carries the site description, so that one stays as subscribers know it.
+  assert.match(site, /KinNoKi Labs solves messy technical and operational problems with practical systems, automation, and custom software\./);
+  assert.match(homeContent, /KinNoKi Labs makes apps for iPhone, iPad, Apple Watch and Mac/);
+  assert.match(theme, /Apps for iPhone, iPad, Apple Watch and Mac · Nova Scotia/);
+  assert.match(generatedHome, /Made in Cape Breton by <a[^>]*href="https:\/\/fakkeldy\.ca\/">Dan Fakkeldy<\/a>/);
   assert.doesNotMatch(theme, /Independent Apple-platform studio/);
   assert.doesNotMatch(site, /We build focused Apple-platform apps/);
 });
