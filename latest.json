@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-25T02:32:26.722083+00:00",
-  "status": "ok",
-  "error": null,
+  "checked_at": "2026-12-25T10:27:40.642996+00:00",
+  "status": "error",
+  "error": "The latest update could not verify current inputs. The estimate and watch are temporarily unavailable.",
   "current": {
     "date": "2026-12-18",
     "source_url": "https://nserbt.ca/sites/default/files/documents/gas/gasprice.pdf?1797567301",
@@ -44,78 +44,9 @@
     "clean_fuel": "10.19",
     "credit_card": "0.50"
   },
-  "target_date": "2026-12-25",
-  "estimate": {
-    "date": "2026-12-25",
-    "mode": "complete",
-    "zones": [
-      {
-        "zone": 1,
-        "minimum": "152.3",
-        "maximum": "155.3"
-      },
-      {
-        "zone": 2,
-        "minimum": "152.9",
-        "maximum": "155.8"
-      },
-      {
-        "zone": 3,
-        "minimum": "153.3",
-        "maximum": "156.3"
-      },
-      {
-        "zone": 4,
-        "minimum": "153.5",
-        "maximum": "156.4"
-      },
-      {
-        "zone": 5,
-        "minimum": "153.5",
-        "maximum": "156.4"
-      },
-      {
-        "zone": 6,
-        "minimum": "154.3",
-        "maximum": "157.2"
-      }
-    ],
-    "issued_at": "2026-12-24T21:17:52.528114+00:00",
-    "model_version": "halifax-e10-change-v2",
-    "observed_quotes": 5,
-    "total_quotes": 5,
-    "projected_quotes": 0,
-    "latest_quote_date": "2026-12-24",
-    "error_reference": "3.0",
-    "outside_training_features": [],
-    "assumptions": [
-      "Halifax E10 rack-price changes approximate changes in the combined regulated supply cost.",
-      "The retail adjustment carries the last published value; known taxes and margins use their effective dates.",
-      "An intervening gasoline order changes the windows and requires a new refresh.",
-      "Rack history is the current archived series; historical publication vintages were not reconstructed.",
-      "No separate unseen benchmark, forward correction or CFR value is claimed."
-    ]
-  },
-  "watch": {
-    "status": "below_reference",
-    "anchor_date": "2026-12-18",
-    "latest_gap": "2.40",
-    "reference_cents": "6",
-    "direction": null,
-    "observations": [
-      {
-        "date": "2026-12-23",
-        "supply_gap": "2.77"
-      },
-      {
-        "date": "2026-12-24",
-        "supply_gap": "2.40"
-      }
-    ],
-    "regular_setting_next": true,
-    "limitations": "Experimental combined supply-cost indicator, not the Board's daily NYH benchmark or a probability. The retrospective exploratory check caught 2 of 3 events with 5 false-alert days for early signals; sustained signals caught 0 of 3 with 2 false alerts. Historical publication vintages are unverified. The Board uses different inputs and may exercise discretion.",
-    "source_url": "https://nserbt.ca/sites/default/files/Decision%20%28Interruption%29.pdf"
-  },
+  "target_date": "2027-01-01",
+  "estimate": null,
+  "watch": null,
   "performance": {
     "complete": {
       "count": 18,
