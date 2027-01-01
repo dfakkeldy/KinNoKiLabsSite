@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checked_at": "2027-01-01T16:42:13.528157+00:00",
+  "checked_at": "2027-01-01T22:44:58.191102+00:00",
   "status": "error",
   "error": "The latest update could not verify current inputs. The estimate and watch are temporarily unavailable.",
   "current": {
